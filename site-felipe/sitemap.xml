@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Só páginas indexáveis. O /blog/ entra junto com o primeiro artigo (hoje está em noindex).
+<!-- Só páginas indexáveis.
      lastmod = dia da última mudança real no conteúdo da página. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://felipesantosae.com.br/</loc><lastmod>2026-11-30</lastmod></url>
@@ -7,4 +7,6 @@
   <url><loc>https://felipesantosae.com.br/materiais/</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://felipesantosae.com.br/termos/</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://felipesantosae.com.br/privacidade/</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://felipesantosae.com.br/blog/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://felipesantosae.com.br/blog/como-fidelizar-clientes-no-atacado/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>

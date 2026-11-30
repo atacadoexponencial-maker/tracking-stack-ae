@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Enquanto o blog não tiver artigo, fica fora do Google (noindex) para não ser lido como página vazia.
-     No dia do primeiro artigo, troque para "index, follow, max-image-preview:large, max-snippet:-1" e coloque /blog/ no sitemap. -->
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <title>Blog Felipe Santos | Atacado, revendedoras e recompra</title>
 <meta name="description" content="Artigos do Felipe Santos para donos de marca de atacado: como trazer revendedora nova todo mês, fazer a base comprar de novo e organizar a venda B2B.">
 <link rel="canonical" href="https://felipesantosae.com.br/blog/">
@@ -54,7 +52,9 @@
       "inLanguage": "pt-BR",
       "author": { "@id": "https://felipesantosae.com.br/sobre/#felipe" },
       "publisher": { "@id": "https://felipesantosae.com.br/sobre/#felipe" },
-      "blogPost": []
+      "blogPost": [
+        { "@id": "https://felipesantosae.com.br/blog/como-fidelizar-clientes-no-atacado/#artigo" }
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -105,25 +105,15 @@
 </section>
 
 
-<!-- ARTIGOS
-     Quando houver artigos: apague o bloco .blog-vazio e use a estrutura de /blog/previa/
-     (artigo mais recente em destaque + lista .posts, do mais novo para o mais antigo). -->
+<!-- ARTIGOS: o mais recente em destaque; do segundo em diante, use a lista .posts de /blog/previa/ (do mais novo para o mais antigo). -->
 <section class="sec" aria-labelledby="artigos">
   <div class="wrap">
     <h2 id="artigos" class="eyebrow blog-rotulo">Artigos</h2>
 
-    <div class="blog-vazio">
-      <div class="blog-vazio-texto">
-        <h3>O primeiro artigo sai em breve</h3>
-        <p>O blog acabou de abrir. Enquanto os artigos não chegam, o conteúdo do Felipe está nos materiais, no workshop e no YouTube.</p>
-      </div>
-      <ul class="blog-vazio-links">
-        <li><a href="/materiais/"><span>Materiais gratuitos<small>Cliente ideal, catálogo de primeira compra e sell-out</small></span><svg><use href="#seta"/></svg></a></li>
-        <li><a href="/#conteudos"><span>Workshop quinzenal<small>A cada 15 dias, ao vivo e gratuito</small></span><svg><use href="#seta"/></svg></a></li>
-        <li><a href="https://www.youtube.com/@felipesantosatacado" target="_blank" rel="noopener"><span>YouTube<small>@felipesantosatacado</small></span><svg><use href="#seta"/></svg></a></li>
-        <li><a href="https://www.instagram.com/felipesantosae/" target="_blank" rel="noopener"><span>Instagram<small>@felipesantosae</small></span><svg><use href="#seta"/></svg></a></li>
-      </ul>
-    </div>
+    <a class="post post-destaque" href="/blog/como-fidelizar-clientes-no-atacado/">
+      <div class="capa"><img src="/img/blog/como-fidelizar-clientes-no-atacado/dona-marca-atacado-recompra-revendedora-800.webp" srcset="/img/blog/como-fidelizar-clientes-no-atacado/dona-marca-atacado-recompra-revendedora-800.webp 800w, /img/blog/como-fidelizar-clientes-no-atacado/dona-marca-atacado-recompra-revendedora.webp 1672w" sizes="(max-width: 860px) 100vw, 700px" width="1672" height="941" fetchpriority="high" alt=""></div>
+      <div class="corpo"><span class="tema">Mais recente | Recompra</span><h3>Como fidelizar clientes no atacado: o processo de recompra que traz a revendedora de volta</h3><p>Para fidelizar clientes no atacado, a recompra precisa de processo: grupos de revendedoras, onboarding, política de recompra e clube de ativas.</p><div class="meta"><time datetime="2026-11-30">30 nov 2026</time><span>11 min de leitura</span><span>Por Felipe Santos</span></div></div>
+    </a>
   </div>
 </section>
 
