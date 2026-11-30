@@ -405,3 +405,17 @@ footer{background:var(--deep);border-top:1px solid var(--border);padding-block:4
 .artigo-datas{font-size:.82rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem}
 .aviso-modelo{background:var(--note-bg);color:var(--note-text);font-size:.85rem;text-align:center;padding:.7rem var(--gutter)}
 .blog-rotulo{font-family:var(--body);margin-bottom:1.5rem}
+
+/* artigo: capa dentro do texto, vídeo, tarefas */
+.artigo-figura-capa img{aspect-ratio:1672/941;object-fit:cover}
+.video-chamada{display:flex;flex-direction:column;gap:.9rem;border:1px solid var(--border);border-radius:8px;padding:1.2rem;background:var(--deep2)}
+.video-capa{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+.video-capa img{width:100%;height:100%;object-fit:cover;opacity:.8;transition:opacity .2s ease}
+.video-capa:hover img{opacity:1}
+.video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center}
+.video-duracao{position:absolute;right:.7rem;bottom:.7rem;background:rgba(0,0,0,.8);color:#fff;font-size:.75rem;padding:.2rem .5rem;border-radius:3px}
+.video-player{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;display:block}
+.artigo-corpo .video-capa{text-decoration:none}
+.tarefa{border-left:2px solid var(--text);padding:.9rem 1.1rem;background:rgba(255,255,255,.05);border-radius:0 6px 6px 0;color:var(--text)}
+.figura-vertical{max-width:460px}
+.sumario ol ol{margin-top:.6rem;font-size:.82rem;color:var(--muted)}
