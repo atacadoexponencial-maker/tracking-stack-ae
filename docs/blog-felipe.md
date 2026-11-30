@@ -52,3 +52,13 @@ Acima de ~12 artigos: `/blog/pagina/2/`, cada página com canonical para ela mes
 - `nosnippet` ou `max-snippet:0`: tira o artigo das respostas de IA do Google.
 - Conteúdo importante só dentro de imagem, PDF, aba ou acordeão.
 - Ligar "Block AI bots" ou bloquear "Training" no Cloudflare (Security > Settings): pode bloquear o Googlebot junto.
+
+## IndexNow (Bing, Copilot e outros)
+
+A chave pública do IndexNow fica em `site-felipe/<chave>.txt` (o nome do arquivo é a própria chave; ela é pública por definição).
+Depois de publicar ou atualizar um artigo, avise os buscadores:
+
+```
+curl -s -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json' \
+  -d '{"host":"felipesantosae.com.br","key":"<chave>","keyLocation":"https://felipesantosae.com.br/<chave>.txt","urlList":["https://felipesantosae.com.br/blog/<slug>/","https://felipesantosae.com.br/blog/"]}'
+```
