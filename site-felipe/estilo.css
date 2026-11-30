@@ -431,3 +431,4 @@ footer{background:var(--deep);border-top:1px solid var(--border);padding-block:4
 .artigo-lead{font-size:clamp(1rem,1.3vw,1.1rem);font-weight:400;color:var(--text-2);line-height:1.6;max-width:68ch}
 .artigo-topo h1{font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:1.05;max-width:30ch}
 .post-destaque{align-items:center}.post-destaque .capa{aspect-ratio:16/9;min-height:0;height:100%}.post-destaque h3{font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.1}
+.leitura-clara .post,.leitura-clara .autor{background:#fff}.leitura-clara .pag-topo{border-bottom-color:var(--border)}.leitura-clara .blog-temas [aria-current]{color:#f0efe9}
