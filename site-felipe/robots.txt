@@ -1,0 +1,6 @@
+# Site do Felipe Santos. Tudo liberado para buscadores e para as buscas de IA
+# (Google, Bing, ChatGPT, Perplexity, Claude), para o conteúdo poder ser citado.
+User-agent: *
+Allow: /
+
+Sitemap: https://felipesantosae.com.br/sitemap.xml
