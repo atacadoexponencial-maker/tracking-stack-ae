@@ -419,3 +419,13 @@ footer{background:var(--deep);border-top:1px solid var(--border);padding-block:4
 .tarefa{border-left:2px solid var(--text);padding:.9rem 1.1rem;background:rgba(255,255,255,.05);border-radius:0 6px 6px 0;color:var(--text)}
 .figura-vertical{max-width:460px}
 .sumario ol ol{margin-top:.6rem;font-size:.82rem;color:var(--muted)}
+
+/* artigo em fundo claro (bege das imagens do blog); menu e rodapé seguem escuros */
+.leitura-clara{--text:#1d1d1b;--text-2:rgba(29,29,27,.8);--muted:rgba(29,29,27,.55);--border:rgba(29,29,27,.14);--border-strong:rgba(29,29,27,.35);--deep2:#e8e6df;--bg:#f0efe9;color-scheme:light;background:#f0efe9;color:var(--text)}
+.leitura-clara .caminho{background:#fff}
+.leitura-clara .tarefa{background:rgba(29,29,27,.05)}
+.leitura-clara .artigo-corpo th{background:rgba(29,29,27,.04)}
+.leitura-clara .em-resumo{border:1px solid var(--border)}
+.leitura-clara .video-chamada{background:#fff}
+.leitura-clara :focus-visible{outline-color:var(--text)}
+.artigo-lead{font-size:clamp(1rem,1.3vw,1.1rem);font-weight:400;color:var(--text-2);line-height:1.6;max-width:68ch}
