@@ -368,6 +368,7 @@ export const KNOWN_PAGE_PATHS = new Set([
   '/se-v3',
   '/se-v4',
   '/se-v5',
+  '/se-v6',
   '/consultoria-gratuita-atacado',
   '/video-workshop-instagram',
   '/vsl',
