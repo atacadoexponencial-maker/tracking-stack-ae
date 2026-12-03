@@ -1,0 +1,49 @@
+// /se-v6 (03/12/2026): variante B do A/B da home com o visual do site do
+// Felipe. A copy, o chat de cadastro e os botões têm de ser os da home, senão
+// o teste mede outra coisa além do visual (e o tracking muda).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const ler = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const V6 = ler('../src/pages/se-v6.astro');
+const HOME = ler('../src/pages/index.astro');
+
+test('se-v6: é variante, fora da busca', () => {
+  assert.match(V6, /<BaseLayout[^>]*\n\s*noindex\n/);
+});
+
+test('se-v6: mesmo chat de cadastro, mesmo funil e mesma barra fixa', () => {
+  assert.match(V6, /<LeadChat funnel="sessao-estrategica" \/>/);
+  assert.match(V6, /<StickyCta label="Descobrir meu gargalo" note="35 min · grátis" watch="\.fh" \/>/);
+});
+
+test('se-v6: botões do topo abrem o chat e contam como clique no CTA', () => {
+  const botoes = V6.match(/<button type="button" class="btn-cta[^"]*" data-open-chat>/g) || [];
+  assert.equal(botoes.length, 2);
+});
+
+test('se-v6: da segunda seção para baixo, a copy é a da home', () => {
+  const trecho = (s) => s.slice(s.indexOf('  <main>'), s.indexOf('  </main>'));
+  assert.equal(trecho(V6), trecho(HOME));
+});
+
+test('se-v6: título, subtítulo e selo do topo iguais aos da home', () => {
+  const props = (nome) => HOME.match(new RegExp(`${nome}="([^"]+)"`))[1];
+  const textoV6 = V6.replace(/<\/?em>/g, '').replace(/\s+/g, ' ');
+  for (const nome of ['badge', 'headline', 'subheadline', 'ctaLabel']) {
+    assert.ok(textoV6.includes(props(nome)), `${nome} diferente da home`);
+  }
+});
+
+test('se-v6: faixa de números do site do Felipe (aprovada em 03/12)', () => {
+  const felipe = ler('../site-felipe/index.html');
+  for (const n of ['<b>+7</b><span>anos no atacado</span>', '<b>+100</b><span>marcas de atacado mentoradas</span>', '<b>R$ 200 mil</b><span>a 7 dígitos por mês</span>']) {
+    assert.ok(felipe.includes(n));
+    assert.ok(V6.includes(n));
+  }
+});
+
+test('se-v6: sem travessão no texto da página', () => {
+  assert.doesNotMatch(V6, /[—–]/);
+});
