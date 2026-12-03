@@ -23,9 +23,27 @@ test('se-v6: botões do topo abrem o chat e contam como clique no CTA', () => {
   assert.equal(botoes.length, 2);
 });
 
-test('se-v6: da segunda seção para baixo, a copy é a da home', () => {
-  const trecho = (s) => s.slice(s.indexOf('  <main>'), s.indexOf('  </main>'));
-  assert.equal(trecho(V6), trecho(HOME));
+test('se-v6: seções que vieram da home mantêm a copy da home', () => {
+  // Desde 03/12 o "Quem é" e a parede de logos são os do site do Felipe
+  // (escolha da usuária); as outras seções seguem iguais às da home.
+  for (const comp of ['Fit', 'HowItWorks', 'Pillars', 'Pain', 'VideoTestimonials', 'Faq', 'FinalCta']) {
+    const bloco = (s) => {
+      const i = s.indexOf(`    <${comp}`);
+      assert.ok(i >= 0, `${comp} ausente`);
+      const fim = s.indexOf(comp === 'Pillars' ? '</Pillars>' : '/>\n', i);
+      return s.slice(i, fim);
+    };
+    assert.equal(bloco(V6), bloco(HOME), `${comp} diferente da home`);
+  }
+});
+
+test('se-v6: "Quem é" e marcas no formato do site do Felipe (escolha de 03/12)', () => {
+  assert.doesNotMatch(V6, /<AboutFelipe|<LogoWall/);
+  assert.match(V6, /Do Bom Retiro <em>para o digital<\/em>/);
+  for (const ano of ["'2013'", "'2018'", "'2020'", "'Hoje'"]) assert.ok(V6.includes(`ano: ${ano}`));
+  for (const arroba of ['diamandijoias', 'lazarf_', 'up_semijoia', 'valenttmodaa', 'barracadowillinha', 'uzzytshirt.atacado']) {
+    assert.ok(V6.includes(`arroba: '${arroba}'`));
+  }
 });
 
 test('se-v6: título, subtítulo e selo do topo iguais aos da home', () => {
