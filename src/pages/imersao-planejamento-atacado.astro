@@ -40,7 +40,12 @@ import igUzzy from '../assets/marcas-imersao/ig-uzzy.jpg';
 // o pixel e a CAPI da Zouti já fazem isso (decisão da usuária em 14/11).
 // ---------------------------------------------------------------------------
 const CHECKOUT_URL = 'https://pay.zouti.com.br/checkout?product_offer_id=prod_offer_iflx36w3lb48e111fap57z';
-const HREF_COMPRA = CHECKOUT_URL;
+// Vendas encerradas à mão (pedido da usuária em 03/12): true deixa a página no
+// estado "vendas encerradas" já no HTML, com ou sem JS. Os botões de compra
+// ficam sem href (não levam a lugar nenhum) e aparecem desabilitados.
+const VENDAS_ENCERRADAS = true;
+const HREF_COMPRA = VENDAS_ENCERRADAS ? undefined : CHECKOUT_URL;
+const TEXTO_BOTAO = VENDAS_ENCERRADAS ? 'Vendas encerradas' : 'Garantir meu ingresso';
 
 // O HTML nasce no lote 01: o site é estático e quem decide o lote vigente é o
 // <script> no fim, no acesso do visitante. Sem JS, a página mostra o lote 01.
@@ -123,7 +128,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
   description="Um sábado, 12/12, das 9h30 às 17h30, online e ao vivo. Você traz os números de 2026 e sai com a meta de cada mês de 2027: quantas revendedoras novas trazer e quanto a sua base precisa recomprar."
   showHeader={false}
 >
-  <div class="ipa" data-vendas="abertas" data-checkout-url={CHECKOUT_URL}>
+  <div class="ipa" data-vendas={VENDAS_ENCERRADAS ? 'encerradas' : 'abertas'} data-checkout-url={CHECKOUT_URL}>
     <div class="ipa-encerrado" hidden>
       <p>As vendas da Imersão Planejamento Atacado 2027 estão encerradas.</p>
     </div>
@@ -159,8 +164,8 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
           Você monta para o seu atacado o mesmo plano que essas marcas usam para crescer.
         </p>
         <!-- O botão do topo sempre leva à seção de preço, nunca direto ao checkout. -->
-        <a class="ipa-botao" href="#ingresso" data-ir-preco>
-          <span>Garantir meu ingresso</span>
+        <a class="ipa-botao" href="#ingresso" data-ir-preco tabindex={VENDAS_ENCERRADAS ? -1 : undefined} aria-disabled={VENDAS_ENCERRADAS ? 'true' : undefined}>
+          <span>{TEXTO_BOTAO}</span>
           <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a3.5 3.5 0 0 0 0-7Z" /><path d="M14 5v14" stroke-dasharray="2 2.2" /></svg>
         </a>
         <div class="ipa-progresso ipa-preco-bloco">
@@ -252,7 +257,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
           </ul>
           <p class="ipa-sinais__fecho">Se isso soa familiar, a Imersão é para você.</p>
           <a class="ipa-botao ipa-botao--escuro ipa-sinais__botao" href={HREF_COMPRA} data-checkout>
-            <span>Garantir meu ingresso</span>
+            <span>{TEXTO_BOTAO}</span>
           </a>
         </div>
       </section>
@@ -281,7 +286,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
           <p class="ipa-decisoes__fecho">Tudo preenchido na planilha do Planejamento 2027, com os números da sua marca.</p>
           <p class="ipa-decisoes__frase">No atacado, a venda começa na reposição.</p>
           <a class="ipa-botao ipa-botao--escuro" href={HREF_COMPRA} data-checkout>
-            <span>Garantir meu ingresso</span>
+            <span>{TEXTO_BOTAO}</span>
           </a>
         </div>
       </section>
@@ -330,7 +335,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
             <strong class="ipa-oferta__valor" data-preco>{LOTE_INICIAL.valor}</strong>
           </div>
           <a class="ipa-botao ipa-botao--escuro ipa-oferta__botao" href={HREF_COMPRA} data-checkout>
-            <span>Garantir meu ingresso</span>
+            <span>{TEXTO_BOTAO}</span>
           </a>
           <p class="ipa-oferta__garantia">
             <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.7v5.9c0 4.9 3.3 8.5 8 10 4.7-1.5 8-5.1 8-10V5.7l-8-3.2Z" /><path d="m8.6 12 2.4 2.4 4.4-4.6" /></svg>
@@ -387,7 +392,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
             <h2 class="ipa-h2 ipa-h2--frase ipa-garantia__titulo">Participou e achou que não valeu?</h2>
             <p class="ipa-garantia__resposta">Você pede o reembolso até 2 dias depois do evento.</p>
             <a class="ipa-botao ipa-botao--escuro" href={HREF_COMPRA} data-checkout>
-              <span>Garantir meu ingresso</span>
+              <span>{TEXTO_BOTAO}</span>
             </a>
           </div>
         </div>
@@ -417,7 +422,7 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
       <div class="ipa-largura ipa-fechamento__corpo">
         <h2 class="ipa-fechamento__titulo">{HEADLINE}</h2>
         <a class="ipa-botao" href={HREF_COMPRA} data-checkout>
-          <span>Garantir meu ingresso</span>
+          <span>{TEXTO_BOTAO}</span>
           <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a3.5 3.5 0 0 0 0-7Z" /><path d="M14 5v14" stroke-dasharray="2 2.2" /></svg>
         </a>
         <div class="ipa-progresso ipa-preco-bloco">
@@ -589,10 +594,17 @@ const HEADLINE = 'Monte em um sábado o plano para dobrar o faturamento do seu a
   .ipa[data-vendas='encerradas'] .ipa-fechamento {
     display: none;
   }
-  .ipa[data-vendas='encerradas'] .ipa-preco-bloco,
+  .ipa[data-vendas='encerradas'] .ipa-preco-bloco {
+    display: none;
+  }
+  /* Os botões continuam no lugar, desabilitados: apagados e sem clique. */
   .ipa[data-vendas='encerradas'] [data-ir-preco],
   .ipa[data-vendas='encerradas'] [data-checkout] {
-    display: none;
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
   }
 
   /* ---- 1. Topo ------------------------------------------------------------- */
