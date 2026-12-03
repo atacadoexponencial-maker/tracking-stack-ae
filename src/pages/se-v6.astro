@@ -211,6 +211,38 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
       ]}
     />
 
+
+    <VideoTestimonials
+      title="O que acontece quando a marca descobre onde está o vazamento"
+      sub="Tem marca que chegou faturando dezenas de milhares por mês e hoje passa dos R$ 400 mil. Não foi rápido e não foi sorte. Foi arrumar a entrada e a recompra, nessa ordem."
+      videos={depoimentos}
+      ctaLabel="Quero descobrir meu gargalo"
+      ctaNote="35 minutos que podem economizar seis meses de tentativa e erro."
+    />
+
+    {/* Duas provas seguidas não (correção da usuária, 03/12): os vídeos e os
+        prints das marcas ficam separados pelo "Quem é", na ordem do site do
+        Felipe (Quem é, depois as marcas). */}
+    <section class="section fsobre" aria-labelledby="fsobre-titulo">
+      <div class="container fsobre__grade">
+        <div class="fsobre__texto">
+          <span class="eyebrow">Quem é</span>
+          <h2 class="fsobre__titulo" id="fsobre-titulo">Do Bom Retiro <em>para o digital</em></h2>
+          <p class="fsobre__lead">Felipe Santos ajuda marcas atacado a trazer revendedora nova todo mês e a fazer a base comprar de novo.</p>
+          <p>Morou no coração do atacado em São Paulo, gerenciou uma marca de moda feminina e passou quase dois anos testando estratégias feitas só para venda no atacado. Depois de ajudar mais de 100 marcas, criou o Atacado Exponencial e a Equação Exponencial: Entrada Previsível de novos revendedores + Recompra Escalável de revendedores ativos.</p>
+          <ol class="fsobre__linha">
+            {linhaDoTempo.map((l) => (
+              <li><b>{l.ano}</b><span>{l.texto}</span></li>
+            ))}
+          </ol>
+        </div>
+        <figure class="fsobre__foto">
+          <Image src={felipeRetrato} alt="Retrato de Felipe Santos" widths={[480, 720]} sizes="(min-width: 880px) 40vw, 90vw" loading="lazy" />
+          <figcaption><span>Felipe Santos</span><span>São Paulo, SP</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="section fmarcas" aria-labelledby="fmarcas-titulo">
       <div class="container">
         <div class="section-head">
@@ -232,34 +264,6 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
             </ul>
           ))}
         </div>
-      </div>
-    </section>
-
-    <VideoTestimonials
-      title="O que acontece quando a marca descobre onde está o vazamento"
-      sub="Tem marca que chegou faturando dezenas de milhares por mês e hoje passa dos R$ 400 mil. Não foi rápido e não foi sorte. Foi arrumar a entrada e a recompra, nessa ordem."
-      videos={depoimentos}
-      ctaLabel="Quero descobrir meu gargalo"
-      ctaNote="35 minutos que podem economizar seis meses de tentativa e erro."
-    />
-
-    <section class="section fsobre" aria-labelledby="fsobre-titulo">
-      <div class="container fsobre__grade">
-        <div class="fsobre__texto">
-          <span class="eyebrow">Quem é</span>
-          <h2 class="fsobre__titulo" id="fsobre-titulo">Do Bom Retiro <em>para o digital</em></h2>
-          <p class="fsobre__lead">Felipe Santos ajuda marcas atacado a trazer revendedora nova todo mês e a fazer a base comprar de novo.</p>
-          <p>Morou no coração do atacado em São Paulo, gerenciou uma marca de moda feminina e passou quase dois anos testando estratégias feitas só para venda no atacado. Depois de ajudar mais de 100 marcas, criou o Atacado Exponencial e a Equação Exponencial: Entrada Previsível de novos revendedores + Recompra Escalável de revendedores ativos.</p>
-          <ol class="fsobre__linha">
-            {linhaDoTempo.map((l) => (
-              <li><b>{l.ano}</b><span>{l.texto}</span></li>
-            ))}
-          </ol>
-        </div>
-        <figure class="fsobre__foto">
-          <Image src={felipeRetrato} alt="Retrato de Felipe Santos" widths={[480, 720]} sizes="(min-width: 880px) 40vw, 90vw" loading="lazy" />
-          <figcaption><span>Felipe Santos</span><span>São Paulo, SP</span></figcaption>
-        </figure>
       </div>
     </section>
 

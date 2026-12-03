@@ -65,3 +65,13 @@ test('se-v6: faixa de números do site do Felipe (aprovada em 03/12)', () => {
 test('se-v6: sem travessão no texto da página', () => {
   assert.doesNotMatch(V6, /[—–]/);
 });
+
+test('se-v6: duas seções de prova nunca ficam coladas (correção de 03/12)', () => {
+  const ordem = [...V6.matchAll(/^    <(VideoTestimonials|section class="section (fsobre|fmarcas)"|Fit|HowItWorks|Pillars|Pain|Faq|FinalCta)/gm)]
+    .map((m) => m[2] || m[1]);
+  const prova = new Set(['VideoTestimonials', 'fmarcas']);
+  for (let i = 1; i < ordem.length; i++) {
+    assert.ok(!(prova.has(ordem[i]) && prova.has(ordem[i - 1])), `${ordem[i - 1]} colada em ${ordem[i]}`);
+  }
+  assert.ok(ordem.indexOf('fsobre') < ordem.indexOf('fmarcas'));
+});
