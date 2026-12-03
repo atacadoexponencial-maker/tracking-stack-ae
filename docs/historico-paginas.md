@@ -19,6 +19,7 @@ commit. Os testes também ficam na aba Testes A/B do dash (tabela `ab_tests`).
 | desde 06/11/2026 | Ex-/se-v4: hero "Por que só chega varejo no seu atacado?" + bolinhas com os 4 vídeos de depoimento. /se-v4 manda para `/` (301) | `d59a48c` |
 | desde 06/11/2026 (noite) | Mesma home, com o marca-texto em "seu atacado" (antes em "varejo") e o logo centralizado no celular | este commit |
 | a partir do cadastro na aba A/B | **A/B** home × /se-v5: no lugar do botão, a pergunta do Felipe (foto pequena) "Onde o seu atacado trava hoje?" com 2 respostas que abrem o chat já respondido; a escolha vai para o card do ClickUp. Só no celular, a B também esconde o subtítulo, para os botões caberem na primeira tela. Meta sugerida: 21 dias e 40 leads por versão | este commit |
+| a partir do cadastro na aba A/B | **A/B** home × /se-v6: mesma copy da home com o visual do site do Felipe (fundo quase preto, Montserrat, botões brancos retos, selo inclinado, foto dele no quadro no topo) e a faixa de números do site dele (+7 anos, +100 marcas, R$ 200 mil a 7 dígitos). Meta sugerida: 21 dias e 40 leads por versão | este commit |
 
 ## Workshop gratuito (`/workshop-gratuito`), funil `workshop`
 
