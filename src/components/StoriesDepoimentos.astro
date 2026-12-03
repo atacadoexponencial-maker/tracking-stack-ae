@@ -10,6 +10,12 @@
  * - video: vídeo do Panda (clientes da mentoria). A bolinha é a miniatura que
  *   o Panda publica para o vídeo.
  *
+ * Vídeos funcionam como story (pedido da usuária em 03/12, em todas as
+ * páginas): começam sozinhos ao abrir, a barrinha acompanha o tempo do vídeo,
+ * no fim passa para o próximo, e as setas laterais pulam para frente ou trás.
+ * O fim e o tempo vêm dos eventos que o player do Panda manda por postMessage
+ * (panda_allData traz a duração, panda_timeupdate o tempo, panda_ended o fim).
+ *
  * Cada toque numa bolinha envia o evento interno `StoryOpen` ao /tracker
  * (fica no event_log, não vai a Meta/GA4/CRM): serve para saber se as pessoas
  * tocam, não para decidir o teste.
@@ -27,6 +33,8 @@ const { itens } = Astro.props;
 
 // Library do Panda Video da marca (a mesma do VideoTestimonials).
 const PANDA_EMBED = 'https://player-vz-718ea161-967.tv.pandavideo.com.br/embed/?v=';
+// Story começa sozinho e sempre do início (sem retomar de onde parou).
+const PANDA_STORY = '&autoplay=true&smartAutoplay=true&saveProgress=false';
 const PANDA_THUMB = (id: string) => `https://b-vz-718ea161-967.tv.pandavideo.com.br/${id}/thumbnail.jpg`;
 
 const stories = await Promise.all(
@@ -38,7 +46,7 @@ const stories = await Promise.all(
       ]);
       return { tipo: 'print', rotulo: item.rotulo, miniatura: miniatura.src, src: cheia.src };
     }
-    return { tipo: 'video', rotulo: item.rotulo, miniatura: PANDA_THUMB(item.videoId), src: PANDA_EMBED + item.videoId };
+    return { tipo: 'video', rotulo: item.rotulo, videoId: item.videoId, miniatura: PANDA_THUMB(item.videoId), src: PANDA_EMBED + item.videoId + PANDA_STORY };
   })
 );
 ---
@@ -63,8 +71,8 @@ const stories = await Promise.all(
     </div>
     <button type="button" class="stories__fechar" data-story-fechar aria-label="Fechar">&times;</button>
     <div class="stories__palco" data-story-palco></div>
-    <button type="button" class="stories__nav stories__nav--ant" data-story-ant aria-label="Anterior"></button>
-    <button type="button" class="stories__nav stories__nav--prox" data-story-prox aria-label="Próximo"></button>
+    <button type="button" class="stories__nav stories__nav--ant" data-story-ant aria-label="Anterior"><span class="stories__seta" aria-hidden="true">‹</span></button>
+    <button type="button" class="stories__nav stories__nav--prox" data-story-prox aria-label="Próximo"><span class="stories__seta" aria-hidden="true">›</span></button>
   </div>
 
   <script type="application/json" data-story-dados set:html={JSON.stringify(stories)} />
@@ -131,12 +139,29 @@ const stories = await Promise.all(
   .stories__nav--prox { right: 0; width: 70%; }
   .stories__tela[data-tipo='video'] .stories__nav--ant,
   .stories__tela[data-tipo='video'] .stories__nav--prox { width: 12%; }
+  /* Setas visíveis nas laterais (03/12): no celular ficam sobre o vídeo; no
+     computador, ao lado da coluna do vídeo. */
+  .stories__nav { display: flex; align-items: center; }
+  .stories__nav--ant { justify-content: flex-start; }
+  .stories__nav--prox { justify-content: flex-end; }
+  .stories__seta {
+    width: 2.5rem; height: 2.5rem; margin-inline: 0.5rem; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); color: #fff;
+    font-size: 1.75rem; line-height: 1; padding-bottom: 0.15rem;
+  }
+  @media (min-width: 900px) {
+    .stories__tela[data-tipo] .stories__nav--ant,
+    .stories__tela[data-tipo] .stories__nav--prox { width: calc((100% - 30rem) / 2); }
+    .stories__nav--ant { justify-content: flex-end; }
+    .stories__nav--prox { justify-content: flex-start; }
+    .stories__seta { width: 3rem; height: 3rem; margin-inline: 1.5rem; background: rgba(255, 255, 255, 0.14); }
+  }
 </style>
 
 <script>
   import { enviarEventoInterno } from '../scripts/funil';
 
-  type Story = { tipo: 'print' | 'video'; rotulo: string; miniatura: string; src: string };
+  type Story = { tipo: 'print' | 'video'; rotulo: string; miniatura: string; src: string; videoId?: string };
   const DURACAO_PRINT = 6000;
 
   document.querySelectorAll<HTMLElement>('[data-stories]').forEach((raiz) => {
@@ -149,6 +174,7 @@ const stories = await Promise.all(
 
     let atual = 0;
     let timer: number | undefined;
+    let duracao = 0;
 
     const pintarBarras = () => {
       fills.forEach((f, i) => {
@@ -178,14 +204,15 @@ const stories = await Promise.all(
         });
         timer = window.setTimeout(() => mostrar(atual + 1), DURACAO_PRINT);
       } else {
-        // Vídeo não passa sozinho: a pessoa assiste e toca para seguir.
+        // Vídeo começa sozinho; a barrinha e a passagem para o próximo vêm
+        // dos eventos do player (ouvinte de 'message' mais abaixo).
+        duracao = 0;
         const f = document.createElement('iframe');
         f.src = s.src;
         f.title = `Depoimento em vídeo: ${s.rotulo}`;
         f.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture';
         f.allowFullscreen = true;
         palco.appendChild(f);
-        fills[i].style.width = '100%';
       }
     };
 
@@ -213,6 +240,20 @@ const stories = await Promise.all(
     raiz.querySelector('[data-story-fechar]')?.addEventListener('click', fechar);
     raiz.querySelector('[data-story-prox]')?.addEventListener('click', () => mostrar(atual + 1));
     raiz.querySelector('[data-story-ant]')?.addEventListener('click', () => mostrar(atual - 1));
+    // Eventos do player do Panda: só do domínio do Panda e só do vídeo aberto
+    // (um evento atrasado do vídeo anterior não pode pular o atual).
+    window.addEventListener('message', (e) => {
+      if (tela.hidden || !e.origin.endsWith('.pandavideo.com.br')) return;
+      const d = e.data || {};
+      const s = stories[atual];
+      if (!s || s.tipo !== 'video' || d.video !== s.videoId) return;
+      if (d.message === 'panda_allData' && d.playerData?.duration > 0) duracao = d.playerData.duration;
+      if (d.message === 'panda_timeupdate' && duracao > 0) {
+        fills[atual].style.transition = 'none';
+        fills[atual].style.width = `${Math.min(100, (d.currentTime / duracao) * 100)}%`;
+      }
+      if (d.message === 'panda_ended') mostrar(atual + 1);
+    });
     document.addEventListener('keydown', (e) => {
       if (tela.hidden) return;
       if (e.key === 'Escape') fechar();
