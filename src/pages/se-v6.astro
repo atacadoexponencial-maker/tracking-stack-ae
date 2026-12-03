@@ -10,7 +10,11 @@
  * a barra fixa e os botões `.btn-cta` com `data-open-chat` são os mesmos, então
  * visita, clique no CTA e Lead saem para Meta, GA4 e ClickUp como na home.
  *
- * O que muda é só a pele: fundo quase preto, Montserrat nos títulos, Inter no
+ * Em 03/12 a usuária escolheu trazer mais dois recursos do site do Felipe:
+ * o "Quem é" com linha do tempo e retrato (no lugar do AboutFelipe) e os
+ * prints do Instagram das marcas (no lugar da parede de logos).
+ *
+ * O que muda no resto é só a pele: fundo quase preto, Montserrat nos títulos, Inter no
  * texto, botões brancos retos, selo branco inclinado e a foto do Felipe no
  * quadro ocupando o topo. As seções reaproveitam os componentes da home; o
  * tema vive no bloco `.tema-felipe` desta página para não mexer em nenhuma
@@ -25,9 +29,7 @@ import Fit from '../components/sections/Fit.astro';
 import HowItWorks from '../components/sections/HowItWorks.astro';
 import Pillars from '../components/sections/Pillars.astro';
 import Pain from '../components/sections/Pain.astro';
-import LogoWall from '../components/sections/LogoWall.astro';
 import VideoTestimonials from '../components/sections/VideoTestimonials.astro';
-import AboutFelipe from '../components/sections/AboutFelipe.astro';
 import Faq from '../components/sections/Faq.astro';
 import FinalCta from '../components/sections/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
@@ -36,8 +38,35 @@ import StoriesDepoimentos from '../components/StoriesDepoimentos.astro';
 import { DEPOIMENTOS_HOME } from '../data/depoimentos.js';
 import logo from '../assets/brand/logo.png';
 import felipeQuadro from '../assets/imersao/felipe-quadro.jpg';
+import felipeRetrato from '../assets/brand/felipe.webp';
+import igDiamandi from '../assets/marcas-imersao/ig-diamandi.jpg';
+import igLazarf from '../assets/marcas-imersao/ig-lazarf.jpg';
+import igUp from '../assets/marcas-imersao/ig-upsemijoia.jpg';
+import igValentt from '../assets/marcas-imersao/ig-valentt.jpg';
+import igWillinha from '../assets/marcas-imersao/ig-willinha.jpg';
+import igUzzy from '../assets/marcas-imersao/ig-uzzy.jpg';
 
 const depoimentos = DEPOIMENTOS_HOME;
+// Prints do perfil no Instagram das marcas, os mesmos do site do Felipe e da
+// /imersao-planejamento-atacado (nicho lido na bio). Entram no lugar da parede
+// de logos da home (escolha da usuária em 03/12).
+const marcas = [
+  { img: igDiamandi, nome: 'Diamandi Joias', arroba: 'diamandijoias', nicho: 'prata 925 e semijoias' },
+  { img: igLazarf, nome: 'Lazarf', arroba: 'lazarf_', nicho: 'moda fitness' },
+  { img: igUp, nome: 'Up Semijoia', arroba: 'up_semijoia', nicho: 'semijoias' },
+  { img: igValentt, nome: 'Valentt', arroba: 'valenttmodaa', nicho: 'vestuário' },
+  { img: igWillinha, nome: 'Barraca do Willinha', arroba: 'barracadowillinha', nicho: 'moda feminina' },
+  { img: igUzzy, nome: 'Uzzy T-shirt', arroba: 'uzzytshirt.atacado', nicho: 't-shirts femininas' },
+];
+
+// Linha do tempo do "Quem é" do site do Felipe (escolha da usuária em 03/12).
+const linhaDoTempo = [
+  { ano: '2013', texto: 'Começa no varejo e no e-commerce' },
+  { ano: '2018', texto: 'Entra no atacado, no Bom Retiro' },
+  { ano: '2020', texto: 'Consultorias e assessorias para marcas atacado' },
+  { ano: 'Hoje', texto: 'Atacado Exponencial, mentoria e workshops' },
+];
+
 const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: d.videoId, rotulo: d.name }));
 ---
 
@@ -182,10 +211,29 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
       ]}
     />
 
-    <LogoWall
-      title="Marcas de atacado de verdade, com operação de verdade"
-      sub="Mais de 100 marcas já passaram pelo método. Moda festa, praia, infantil, lingerie, calçados, acessórios."
-    />
+    <section class="section fmarcas" aria-labelledby="fmarcas-titulo">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Quem já passou pelo método</span>
+          <h2 class="section-title" id="fmarcas-titulo">Marcas de atacado que aplicam o método do Felipe</h2>
+        </div>
+      </div>
+      <div class="fmarcas__faixa" aria-label="Perfis no Instagram de marcas que aplicam o método">
+        <div class="fmarcas__trilho">
+          {[0, 1].map((volta) => (
+            <ul class="fmarcas__grupo" aria-hidden={volta === 1 ? 'true' : undefined}>
+              {marcas.map((m) => (
+                <li class="fmarcas__item">
+                  <Image src={m.img} alt={volta === 0 ? `Perfil da marca ${m.nome} no Instagram` : ''} width={211} height={386} loading="lazy" />
+                  <span class="fmarcas__nicho">{m.nicho}</span>
+                  <b class="fmarcas__arroba">@{m.arroba}</b>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
 
     <VideoTestimonials
       title="O que acontece quando a marca descobre onde está o vazamento"
@@ -195,13 +243,25 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
       ctaNote="35 minutos que podem economizar seis meses de tentativa e erro."
     />
 
-    <AboutFelipe
-      bio={[
-        'Comecei no varejo em 2013. Em 2018 me mudei para o Bom Retiro, no coração do atacado de São Paulo, a convite de uma grande influenciadora de moda do país, e passei quase dois anos gerenciando uma marca de atacado de moda feminina com uma missão só: fazer ela vender pela internet.',
-        'Aquilo virou laboratório. Quase tudo que funcionava no varejo não funcionava ali, e eu tive que descobrir na prática o que funcionava.',
-        'De lá pra cá foram mais de 100 marcas atendidas e um método construído do zero para o mercado atacado, que é o Atacado Exponencial.',
-      ]}
-    />
+    <section class="section fsobre" aria-labelledby="fsobre-titulo">
+      <div class="container fsobre__grade">
+        <div class="fsobre__texto">
+          <span class="eyebrow">Quem é</span>
+          <h2 class="fsobre__titulo" id="fsobre-titulo">Do Bom Retiro <em>para o digital</em></h2>
+          <p class="fsobre__lead">Felipe Santos ajuda marcas atacado a trazer revendedora nova todo mês e a fazer a base comprar de novo.</p>
+          <p>Morou no coração do atacado em São Paulo, gerenciou uma marca de moda feminina e passou quase dois anos testando estratégias feitas só para venda no atacado. Depois de ajudar mais de 100 marcas, criou o Atacado Exponencial e a Equação Exponencial: Entrada Previsível de novos revendedores + Recompra Escalável de revendedores ativos.</p>
+          <ol class="fsobre__linha">
+            {linhaDoTempo.map((l) => (
+              <li><b>{l.ano}</b><span>{l.texto}</span></li>
+            ))}
+          </ol>
+        </div>
+        <figure class="fsobre__foto">
+          <Image src={felipeRetrato} alt="Retrato de Felipe Santos" widths={[480, 720]} sizes="(min-width: 880px) 40vw, 90vw" loading="lazy" />
+          <figcaption><span>Felipe Santos</span><span>São Paulo, SP</span></figcaption>
+        </figure>
+      </div>
+    </section>
 
     <Faq
       sub="Ficou alguma dúvida de fora? Agenda a sessão e pergunta direto para o nosso time."
@@ -354,8 +414,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .section-head { align-items: flex-start; text-align: left; max-width: 52rem; margin-inline: 0; }
   body .tema-felipe .eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; color: var(--f-mudo); font-weight: 500; }
   body .tema-felipe .section-title,
-  body .tema-felipe .final__title,
-  body .tema-felipe .about__name {
+  body .tema-felipe .final__title {
     font-family: var(--f-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance;
   }
   body .tema-felipe .section-title { font-size: clamp(2rem, 4.2vw, 3.4rem); }
@@ -368,7 +427,6 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .pillars__card,
   body .tema-felipe .pain__item,
   body .tema-felipe .vtesti__card,
-  body .tema-felipe .about__stat,
   body .tema-felipe .faq__item {
     border: 1px solid var(--f-borda);
     border-radius: 8px;
@@ -385,7 +443,6 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .how__dur { border-radius: 4px; border-color: var(--f-borda-forte); color: var(--f-texto2); }
   body .tema-felipe .how__desc,
   body .tema-felipe .pillars__desc,
-  body .tema-felipe .about__bio p,
   body .tema-felipe .faq__a,
   body .tema-felipe .final__sub,
   body .tema-felipe .how__cta-note,
@@ -394,10 +451,6 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .pillars__footer { color: var(--f-texto2); text-align: left; }
   body .tema-felipe .how__highlight { border-radius: 8px; border-color: var(--f-borda); border-left-color: var(--f-texto); }
   body .tema-felipe .faq__q::after { color: var(--f-mudo); }
-  body .tema-felipe .about__name { text-transform: uppercase; font-weight: 900; }
-  body .tema-felipe .about__stat-value { font-family: var(--f-display); font-weight: 800; }
-  body .tema-felipe .about__photo { border-radius: 8px; }
-  body .tema-felipe .logowall__chip { opacity: 0.85; }
 
   /* tudo alinhado à esquerda, como no site dele (os componentes centralizam) */
   body .tema-felipe .fit__grid,
@@ -407,7 +460,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .how__highlight { margin-inline: 0; }
   body .tema-felipe .how__cta-wrap,
   body .tema-felipe .vtesti__cta-wrap { align-items: flex-start; text-align: left; }
-  body .tema-felipe .about__head { align-items: flex-start; text-align: left; }
+
 
   /* chamada final: título grande em caixa alta, como o bloco do evento no site dele */
   body .tema-felipe .final { background: var(--f-deep); border-top: 1px solid var(--f-borda); }
@@ -453,5 +506,52 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
     body .tema-felipe .how__cta-wrap .btn-cta,
     body .tema-felipe .vtesti__cta-wrap .btn-cta,
     body .tema-felipe .final__cta { width: 100%; justify-content: center; }
+  }
+
+  /* ---- marcas: prints do Instagram correndo, como no site do Felipe ---- */
+  .tema-felipe .fmarcas__faixa {
+    margin-top: 2.5rem; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .tema-felipe .fmarcas__trilho { display: flex; width: max-content; animation: fmarcas-passa 45s linear infinite; }
+  .tema-felipe .fmarcas__faixa:hover .fmarcas__trilho { animation-play-state: paused; }
+  .tema-felipe .fmarcas__grupo { display: flex; gap: 1.25rem; padding: 0 1.25rem 0 0; margin: 0; list-style: none; }
+  .tema-felipe .fmarcas__item { flex: none; width: 190px; display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.75rem; line-height: 1.3; }
+  .tema-felipe .fmarcas__item img {
+    width: 100%; height: auto; aspect-ratio: 422 / 772; object-fit: cover; object-position: top;
+    border-radius: 8px; border: 1px solid var(--f-borda); opacity: 0.92; margin-bottom: 0.5rem;
+  }
+  .tema-felipe .fmarcas__nicho { color: var(--f-mudo); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.65rem; }
+  .tema-felipe .fmarcas__arroba { font-weight: 500; }
+  @keyframes fmarcas-passa { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .tema-felipe .fmarcas__faixa { overflow-x: auto; }
+    .tema-felipe .fmarcas__trilho { animation: none; }
+  }
+  @media (max-width: 879px) { .tema-felipe .fmarcas__item { width: 150px; } }
+
+  /* ---- quem é: texto, linha do tempo e retrato, como no site do Felipe ---- */
+  .tema-felipe .fsobre__grade { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .tema-felipe .fsobre__texto { display: flex; flex-direction: column; gap: 1.1rem; color: var(--f-texto2); max-width: 58ch; }
+  .tema-felipe .fsobre__titulo {
+    font-family: var(--f-display); font-weight: 900; text-transform: uppercase; color: var(--f-texto);
+    font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 0.4rem;
+  }
+  .tema-felipe .fsobre__titulo em { font-style: normal; color: var(--f-mudo); }
+  .tema-felipe .fsobre__lead { color: var(--f-texto); font-size: 1.15rem; font-weight: 500; }
+  .tema-felipe .fsobre__linha { list-style: none; margin: 0.6rem 0 0; padding: 0; border-top: 1px solid var(--f-borda); }
+  .tema-felipe .fsobre__linha li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--f-borda); font-size: 0.92rem; }
+  .tema-felipe .fsobre__linha b { font-family: var(--f-display); font-weight: 700; color: var(--f-texto); font-variant-numeric: tabular-nums; }
+  .tema-felipe .fsobre__foto { position: relative; margin: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 5; }
+  .tema-felipe .fsobre__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .tema-felipe .fsobre__foto figcaption {
+    position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; justify-content: space-between; gap: 1rem;
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #fff;
+  }
+  @media (max-width: 879px) {
+    .tema-felipe .fsobre__grade { grid-template-columns: 1fr; }
+    .tema-felipe .fsobre__foto { order: -1; max-width: 420px; }
+    .tema-felipe .fsobre__titulo { font-size: clamp(2rem, 9vw, 2.6rem); }
   }
 </style>
