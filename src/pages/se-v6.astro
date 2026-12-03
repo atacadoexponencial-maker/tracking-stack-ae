@@ -371,8 +371,10 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
     display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem;
     padding-top: calc(var(--foto-h) - 12rem); padding-bottom: 3rem;
   }
-  .tema-felipe .fh__selo { display: flex; align-items: center; gap: 0.7rem; }
-  .tema-felipe .fh__selo svg { width: clamp(36px, 4.5vw, 64px); height: auto; color: var(--f-texto); flex: none; }
+  /* A seta nasce embaixo, do lado do título a que o selo se refere, e sobe
+     até o selo (correção da usuária em 03/12: antes ela vinha de cima). */
+  .tema-felipe .fh__selo { display: flex; align-items: flex-end; gap: 0.7rem; }
+  .tema-felipe .fh__selo svg { width: clamp(36px, 4.5vw, 64px); height: auto; color: var(--f-texto); flex: none; transform: scaleY(-1) translateY(-0.35rem); }
   .tema-felipe .fh__selo b {
     font-family: var(--f-display); font-weight: 700; font-size: clamp(0.85rem, 1.4vw, 1.15rem);
     background: var(--f-texto); color: var(--f-bg); padding: 0.3em 0.7em; border-radius: 3px;
@@ -380,7 +382,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   }
   .tema-felipe .fh__titulo {
     font-family: var(--f-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.02; letter-spacing: -0.02em;
+    font-size: clamp(1.75rem, 2.5vw, 2.3rem); line-height: 1.08; letter-spacing: -0.02em;
     text-wrap: balance; max-width: 20ch;
   }
   .tema-felipe .fh__titulo em { font-style: normal; color: var(--f-mudo); }
@@ -394,8 +396,11 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
         linear-gradient(90deg, var(--f-bg) 42%, rgba(20,20,20,.85) 52%, rgba(20,20,20,0) 76%),
         linear-gradient(0deg, var(--f-bg) 0%, rgba(20,20,20,0) 25%);
     }
-    .tema-felipe .fh__palco { padding-top: clamp(4rem, 9vh, 7rem); padding-bottom: 4.5rem; min-height: calc(100svh - 70px); justify-content: center; }
-    .tema-felipe .fh__titulo { max-width: 21ch; }
+    /* O botão tem de caber na primeira dobra de notebook (1366x768 e
+       1440x900, correção da usuária em 03/12): respiro menor no alto e o
+       bloco centralizado na altura que sobra da tela. */
+    .tema-felipe .fh__palco { padding-top: clamp(1.5rem, 4vh, 3.5rem); padding-bottom: 2.5rem; gap: 1.1rem; min-height: calc(100svh - 70px); justify-content: center; }
+    .tema-felipe .fh__titulo { max-width: 26ch; }
     .tema-felipe .fh__sub { max-width: 46ch; }
   }
 
