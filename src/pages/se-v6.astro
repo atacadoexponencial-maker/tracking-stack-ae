@@ -203,27 +203,13 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
       <figure slot="sub" class="fmetodo" aria-label="Método Atacado Exponencial: Entrada Previsível e Recompra Escalável">
         <div class="fmetodo__desenho">
           <svg viewBox="0 0 640 320" aria-hidden="true">
-            <defs>
-              <radialGradient id="fmetodo-azul" cx="35%" cy="50%" r="65%">
-                <stop offset="0%" stop-color="#3aa8f5" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#3aa8f5" stop-opacity="0.04" />
-              </radialGradient>
-              <radialGradient id="fmetodo-laranja" cx="65%" cy="50%" r="65%">
-                <stop offset="0%" stop-color="#f5922a" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#f5922a" stop-opacity="0.04" />
-              </radialGradient>
-              <radialGradient id="fmetodo-centro" cx="50%" cy="40%" r="70%">
-                <stop offset="0%" stop-color="#3a3637" />
-                <stop offset="100%" stop-color="#1c1a1b" />
-              </radialGradient>
-            </defs>
-            <circle cx="190" cy="160" r="150" fill="url(#fmetodo-azul)" stroke="#3aa8f5" stroke-width="2" />
-            <circle cx="450" cy="160" r="150" fill="url(#fmetodo-laranja)" stroke="#f5922a" stroke-width="2" />
-            <circle cx="320" cy="160" r="118" fill="url(#fmetodo-centro)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-            <text x="105" y="152" class="fmetodo__rotulo" fill="#7cc6fa">Entrada</text>
-            <text x="105" y="178" class="fmetodo__rotulo" fill="#7cc6fa">Previsível</text>
-            <text x="535" y="152" class="fmetodo__rotulo" fill="#f8b46a">Recompra</text>
-            <text x="535" y="178" class="fmetodo__rotulo" fill="#f8b46a">Escalável</text>
+            <circle cx="190" cy="160" r="150" fill="none" stroke="#3aa8f5" stroke-width="2" />
+            <circle cx="450" cy="160" r="150" fill="none" stroke="#f5922a" stroke-width="2" />
+            <circle cx="320" cy="160" r="150" fill="#4a4848" fill-opacity="0.92" stroke="#cfcfcf" stroke-width="1.5" />
+            <text x="100" y="152" class="fmetodo__rotulo" fill="#1d8ad8">Entrada</text>
+            <text x="100" y="178" class="fmetodo__rotulo" fill="#1d8ad8">Previsível</text>
+            <text x="540" y="152" class="fmetodo__rotulo" fill="#d9760f">Recompra</text>
+            <text x="540" y="178" class="fmetodo__rotulo" fill="#d9760f">Escalável</text>
           </svg>
           <Image src={logo} alt="" height={72} class="fmetodo__logo" />
         </div>
@@ -457,7 +443,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .final__title {
     font-family: var(--f-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance;
   }
-  body .tema-felipe .section-title { font-size: clamp(2rem, 4.2vw, 3.4rem); }
+  body .tema-felipe .section-title { font-size: clamp(1.9rem, 2.8vw, 2.5rem); }
   body .tema-felipe .section-sub { color: var(--f-texto2); }
   body .tema-felipe h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.01em; }
 
@@ -512,7 +498,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
 
   /* chamada final: título grande em caixa alta, como o bloco do evento no site dele */
   body .tema-felipe .final { background: var(--f-deep); border-top: 1px solid var(--f-borda); }
-  body .tema-felipe .final__title { text-transform: uppercase; font-weight: 900; font-size: clamp(2rem, 5.4vw, 4.4rem); line-height: 0.98; }
+  body .tema-felipe .final__title { text-transform: uppercase; font-weight: 900; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.02; }
 
   /* ---- celular (pedidos da usuária em 03/12): a primeira tela foca em
      título, subtítulo, botão e depoimentos, com o botão visível sem rolar.
@@ -584,7 +570,7 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   .tema-felipe .fsobre__texto { display: flex; flex-direction: column; gap: 1.1rem; color: var(--f-texto2); max-width: 58ch; }
   .tema-felipe .fsobre__titulo {
     font-family: var(--f-display); font-weight: 900; text-transform: uppercase; color: var(--f-texto);
-    font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 0.4rem;
+    font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.04; letter-spacing: -0.02em; margin-bottom: 0.4rem;
   }
   .tema-felipe .fsobre__titulo em { font-style: normal; color: var(--f-mudo); }
   .tema-felipe .fsobre__lead { color: var(--f-texto); font-size: 1.15rem; font-weight: 500; }
@@ -604,14 +590,27 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   }
 
   /* ---- diagrama do método (dentro da seção dos dois pontos) ---- */
-  .tema-felipe .fmetodo { margin: 1.5rem 0 0; width: 100%; max-width: 640px; }
+  .tema-felipe .fmetodo { margin: 2rem auto 0; width: 100%; max-width: 680px; }
   .tema-felipe .fmetodo__desenho { position: relative; }
   .tema-felipe .fmetodo__desenho svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .tema-felipe .fmetodo__rotulo { font-family: var(--f-display); font-weight: 800; font-size: 21px; text-anchor: middle; letter-spacing: -0.01em; }
-  .tema-felipe .fmetodo__logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 27%; height: auto; }
+  .tema-felipe .fmetodo__rotulo { font-family: var(--f-display); font-weight: 800; font-size: 19px; text-anchor: middle; letter-spacing: -0.01em; }
+  .tema-felipe .fmetodo__logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30%; height: auto; }
   /* os dois cards ganham a cor do seu círculo */
   body .tema-felipe .pillars__card:nth-child(1) { border-top: 2px solid #3aa8f5; }
   body .tema-felipe .pillars__card:nth-child(1) .pillars__num { color: #3aa8f5; }
   body .tema-felipe .pillars__card:nth-child(2) { border-top: 2px solid #f5922a; }
   body .tema-felipe .pillars__card:nth-child(2) .pillars__num { color: #f5922a; }
+  /* seção dos dois pontos em fundo claro, centralizada, com o diagrama nas
+     cores da arte original (pedido da usuária em 03/12) */
+  body .tema-felipe section.section.pillars { background: #f5f4f2; color: #141414; }
+  body .tema-felipe .pillars .section-head { align-items: center; text-align: center; margin-inline: auto; }
+  body .tema-felipe .pillars .eyebrow { color: rgba(20, 20, 20, 0.55); }
+  body .tema-felipe .pillars .section-title { color: #141414; }
+  body .tema-felipe .pillars .section-sub { color: rgba(20, 20, 20, 0.7); margin-inline: auto; }
+  body .tema-felipe .pillars .pillars__grid,
+  body .tema-felipe .pillars .pillars__footer { margin-inline: auto; }
+  body .tema-felipe .pillars .pillars__footer { text-align: center; color: rgba(20, 20, 20, 0.7); }
+  body .tema-felipe .pillars .pillars__card { background: #ffffff; border-color: rgba(20, 20, 20, 0.1); color: #141414; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+  body .tema-felipe .pillars .pillars__title { color: #141414; }
+  body .tema-felipe .pillars .pillars__desc { color: rgba(20, 20, 20, 0.7); }
 </style>
