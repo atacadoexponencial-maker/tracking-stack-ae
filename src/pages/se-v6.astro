@@ -346,11 +346,6 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   }
   .tema-felipe .fnum__item--faixa b { white-space: nowrap; font-size: clamp(2.2rem, 3.6vw, 3rem); }
   .tema-felipe .fnum__item span { color: var(--f-texto2); font-size: 0.9rem; max-width: 22ch; }
-  @media (max-width: 640px) {
-    .tema-felipe .fnum__grade { grid-template-columns: 1fr; gap: 1.6rem; }
-    .tema-felipe .fnum__item { border-left: 0; padding-left: 0; border-top: 1px solid var(--f-borda); padding-top: 1.4rem; }
-    .tema-felipe .fnum__item:first-child { border-top: 0; padding-top: 0; }
-  }
 
   /* ---- seções da home, na pele do site do Felipe ---- */
   body .tema-felipe .section { padding-block: clamp(4rem, 9vw, 7.5rem); background: var(--f-bg); color: var(--f-texto); }
@@ -417,4 +412,37 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   /* chamada final: título grande em caixa alta, como o bloco do evento no site dele */
   body .tema-felipe .final { background: var(--f-deep); border-top: 1px solid var(--f-borda); }
   body .tema-felipe .final__title { text-transform: uppercase; font-weight: 900; font-size: clamp(2rem, 5.4vw, 4.4rem); line-height: 0.98; }
+
+  /* ---- celular (pedido da usuária em 03/12): o botão principal tem de
+     aparecer na primeira tela, sem rolar. Foto mais baixa, título menor, botão
+     logo depois do título e na largura toda, os depoimentos colados nele
+     (prova perto do botão) e o subtítulo por último, em 16px. ---- */
+  @media (max-width: 879px) {
+    .tema-felipe .fh { --foto-h: 36svh; }
+    .tema-felipe .fh__fundo { object-position: 72% 40%; }
+    .tema-felipe .fh__nav { padding-block: 0.7rem; }
+    .tema-felipe .fh__logo { height: 1.6rem; }
+    .tema-felipe .fh__palco { padding-top: calc(var(--foto-h) - 4.5rem); padding-bottom: 2.25rem; gap: 0.9rem; }
+    .tema-felipe .fh__selo svg { width: 28px; }
+    .tema-felipe .fh__selo b { font-size: 0.78rem; }
+    .tema-felipe .fh__titulo { font-size: clamp(1.4rem, 6.3vw, 1.8rem); line-height: 1.06; max-width: none; }
+    body .tema-felipe .fh__cta { order: 1; width: 100%; justify-content: center; margin-top: 0.2rem; padding: 1.05rem 1rem; font-size: 0.78rem; letter-spacing: 0.03em; white-space: nowrap; }
+    body .tema-felipe .fh .stories { order: 2; }
+    .tema-felipe .fh__sub { order: 3; font-size: 1rem; line-height: 1.55; }
+
+    /* números lado a lado, compactos, como uma faixa só */
+    .tema-felipe .fnum__grade { grid-template-columns: repeat(3, 1fr); gap: 0; padding-block: 1.6rem; }
+    .tema-felipe .fnum__item { padding-inline: 0.75rem; border-left: 1px solid var(--f-borda); border-top: 0; padding-top: 0; gap: 0.25rem; }
+    .tema-felipe .fnum__item:first-child { padding-left: 0; border-left: 0; }
+    .tema-felipe .fnum__item b,
+    .tema-felipe .fnum__item--faixa b { font-size: clamp(1.25rem, 6vw, 1.7rem); }
+    .tema-felipe .fnum__item span { font-size: 0.72rem; line-height: 1.35; }
+
+    body .tema-felipe .section { padding-block: 3.5rem; }
+    body .tema-felipe .section-title { font-size: clamp(1.6rem, 7vw, 2rem); }
+    body .tema-felipe .final__title { font-size: clamp(1.8rem, 8.5vw, 2.4rem); }
+    body .tema-felipe .how__cta-wrap .btn-cta,
+    body .tema-felipe .vtesti__cta-wrap .btn-cta,
+    body .tema-felipe .final__cta { width: 100%; justify-content: center; }
+  }
 </style>
