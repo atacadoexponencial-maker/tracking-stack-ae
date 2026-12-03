@@ -31,7 +31,9 @@ test('se-v6: seções que vieram da home mantêm a copy da home', () => {
       const i = s.indexOf(`    <${comp}`);
       assert.ok(i >= 0, `${comp} ausente`);
       const fim = s.indexOf(comp === 'Pillars' ? '</Pillars>' : '/>\n', i);
-      return s.slice(i, fim);
+      // O diagrama do método (03/12) entra no slot da seção Pillars; o texto
+      // da seção continua o da home.
+      return s.slice(i, fim).replace(/\n\s*\{\/\* Diagrama do método[\s\S]*?<\/figure>/, '');
     };
     assert.equal(bloco(V6), bloco(HOME), `${comp} diferente da home`);
   }

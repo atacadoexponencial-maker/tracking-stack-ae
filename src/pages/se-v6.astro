@@ -197,6 +197,37 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
         Depois de mais de 100 marcas, dá pra afirmar com alguma tranquilidade: quando o faturamento
         empaca, o problema está na entrada ou está na recompra. Quase nunca está no produto.
       </p>
+      {/* Diagrama do método (pedido da usuária em 03/12, redesenhado a partir
+          da arte dela): os dois círculos são os dois pontos desta seção e o
+          Atacado Exponencial fica no encontro deles. */}
+      <figure slot="sub" class="fmetodo" aria-label="Método Atacado Exponencial: Entrada Previsível e Recompra Escalável">
+        <div class="fmetodo__desenho">
+          <svg viewBox="0 0 640 320" aria-hidden="true">
+            <defs>
+              <radialGradient id="fmetodo-azul" cx="35%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#3aa8f5" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#3aa8f5" stop-opacity="0.04" />
+              </radialGradient>
+              <radialGradient id="fmetodo-laranja" cx="65%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#f5922a" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#f5922a" stop-opacity="0.04" />
+              </radialGradient>
+              <radialGradient id="fmetodo-centro" cx="50%" cy="40%" r="70%">
+                <stop offset="0%" stop-color="#3a3637" />
+                <stop offset="100%" stop-color="#1c1a1b" />
+              </radialGradient>
+            </defs>
+            <circle cx="190" cy="160" r="150" fill="url(#fmetodo-azul)" stroke="#3aa8f5" stroke-width="2" />
+            <circle cx="450" cy="160" r="150" fill="url(#fmetodo-laranja)" stroke="#f5922a" stroke-width="2" />
+            <circle cx="320" cy="160" r="118" fill="url(#fmetodo-centro)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+            <text x="105" y="152" class="fmetodo__rotulo" fill="#7cc6fa">Entrada</text>
+            <text x="105" y="178" class="fmetodo__rotulo" fill="#7cc6fa">Previsível</text>
+            <text x="535" y="152" class="fmetodo__rotulo" fill="#f8b46a">Recompra</text>
+            <text x="535" y="178" class="fmetodo__rotulo" fill="#f8b46a">Escalável</text>
+          </svg>
+          <Image src={logo} alt="" height={72} class="fmetodo__logo" />
+        </div>
+      </figure>
     </Pillars>
 
     <Pain
@@ -442,10 +473,18 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
     background: linear-gradient(180deg, #1d1b1c 0%, #0c0c0c 100%);
     color: var(--f-texto);
   }
-  body .tema-felipe .fit__col--yes,
-  body .tema-felipe .fit__col--no { border-top: 1px solid var(--f-borda-forte); }
-  body .tema-felipe .fit__mark--yes,
-  body .tema-felipe .fit__mark--no,
+  /* "Faz sentido" em destaque e "Não faz sentido" apagado (pedido da
+     usuária em 03/12: a lista que queremos precisa saltar aos olhos). */
+  body .tema-felipe .fit__col--yes {
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(180deg, #2a2728 0%, #121212 100%);
+  }
+  body .tema-felipe .fit__col--yes .fit__item { color: var(--f-texto); }
+  body .tema-felipe .fit__col--yes .fit__mark--yes { background: var(--f-texto); color: var(--f-bg); font-weight: 700; }
+  body .tema-felipe .fit__col--no { border: 1px solid var(--f-borda); background: transparent; }
+  body .tema-felipe .fit__col--no .fit__col-title,
+  body .tema-felipe .fit__col--no .fit__item { color: rgba(255, 255, 255, 0.45); }
+  body .tema-felipe .fit__col--no .fit__mark--no { background: transparent; border: 1px solid rgba(255, 255, 255, 0.18); color: rgba(255, 255, 255, 0.4); }
   body .tema-felipe .pain__x { background: rgba(255, 255, 255, 0.08); color: var(--f-texto); border-radius: 4px; }
   body .tema-felipe .how__num,
   body .tema-felipe .pillars__num { font-family: var(--f-display); font-weight: 800; color: rgba(255, 255, 255, 0.3); }
@@ -563,4 +602,16 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
     .tema-felipe .fsobre__foto { order: -1; max-width: 420px; }
     .tema-felipe .fsobre__titulo { font-size: clamp(2rem, 9vw, 2.6rem); }
   }
+
+  /* ---- diagrama do método (dentro da seção dos dois pontos) ---- */
+  .tema-felipe .fmetodo { margin: 1.5rem 0 0; width: 100%; max-width: 640px; }
+  .tema-felipe .fmetodo__desenho { position: relative; }
+  .tema-felipe .fmetodo__desenho svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tema-felipe .fmetodo__rotulo { font-family: var(--f-display); font-weight: 800; font-size: 21px; text-anchor: middle; letter-spacing: -0.01em; }
+  .tema-felipe .fmetodo__logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 27%; height: auto; }
+  /* os dois cards ganham a cor do seu círculo */
+  body .tema-felipe .pillars__card:nth-child(1) { border-top: 2px solid #3aa8f5; }
+  body .tema-felipe .pillars__card:nth-child(1) .pillars__num { color: #3aa8f5; }
+  body .tema-felipe .pillars__card:nth-child(2) { border-top: 2px solid #f5922a; }
+  body .tema-felipe .pillars__card:nth-child(2) .pillars__num { color: #f5922a; }
 </style>
