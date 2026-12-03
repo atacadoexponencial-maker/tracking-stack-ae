@@ -413,33 +413,31 @@ const storiesItens = depoimentos.map((d) => ({ tipo: 'video' as const, videoId: 
   body .tema-felipe .final { background: var(--f-deep); border-top: 1px solid var(--f-borda); }
   body .tema-felipe .final__title { text-transform: uppercase; font-weight: 900; font-size: clamp(2rem, 5.4vw, 4.4rem); line-height: 0.98; }
 
-  /* ---- celular (pedidos da usuária em 03/12): o botão principal aparece na
-     primeira tela, sem rolar, e o topo não pode parecer carregado. Foto mais baixa com o rosto do Felipe à vista,
-     o título sai da caixa alta; o selo perde a seta; as bolinhas encolhem.
-     Ordem: selo, título, botão, depoimentos (prova perto do botão) e o
-     subtítulo por último, em 16px. ---- */
+  /* ---- celular (pedidos da usuária em 03/12): a primeira tela foca em
+     título, subtítulo, botão e depoimentos, com o botão visível sem rolar.
+     A foto do Felipe fica no alto e o título entra por cima da parte de baixo
+     dela (opção A, escolhida pela usuária). O selo sai do topo no celular;
+     no computador o topo fica como está. ---- */
   @media (max-width: 879px) {
-    .tema-felipe .fh { --foto-h: 40svh; }
-    .tema-felipe .fh__fundo { inset: 0 0 auto 0; height: var(--foto-h); object-position: 50% 33%; }
+    .tema-felipe .fh__selo { display: none; }
+    .tema-felipe .fh { --foto-h: 44svh; }
+    .tema-felipe .fh__fundo { inset: 0 0 auto 0; height: var(--foto-h); object-position: 50% 30%; }
     .tema-felipe .fh__veu {
       background:
-        linear-gradient(180deg, rgba(20,20,20,.5) 0%, rgba(20,20,20,0) 14%),
-        linear-gradient(180deg, rgba(20,20,20,0) calc(var(--foto-h) * .55), var(--f-bg) var(--foto-h));
+        linear-gradient(180deg, rgba(20,20,20,.5) 0%, rgba(20,20,20,0) 16%),
+        linear-gradient(180deg, rgba(20,20,20,0) calc(var(--foto-h) * .5), var(--f-bg) var(--foto-h));
     }
-    .tema-felipe .fh__nav { padding-block: 0.8rem; border-bottom: 0; }
+    .tema-felipe .fh__nav { padding-block: 0.9rem; border-bottom: 0; }
     .tema-felipe .fh__logo { height: 1.5rem; }
-    .tema-felipe .fh__palco { padding-top: calc(var(--foto-h) - 6.5rem); padding-bottom: 1.75rem; gap: 1rem; }
-    .tema-felipe .fh__selo svg { display: none; }
-    .tema-felipe .fh__selo b { font-size: 0.72rem; transform: rotate(-1.5deg); }
+    .tema-felipe .fh__palco { padding-top: calc(var(--foto-h) - 7rem); padding-bottom: 2.25rem; gap: 1.1rem; }
     .tema-felipe .fh__titulo {
       text-transform: none; font-weight: 800; letter-spacing: -0.015em;
-      font-size: clamp(1.45rem, 6.6vw, 1.75rem); line-height: 1.12; max-width: none;
+      font-size: clamp(1.5rem, 6.8vw, 1.85rem); line-height: 1.12; max-width: none;
     }
     .tema-felipe .fh__titulo em { color: rgba(255, 255, 255, 0.55); }
-    body .tema-felipe .fh__cta { order: 1; width: 100%; justify-content: center; margin-top: 0.25rem; padding: 1.05rem 1rem; font-size: 0.78rem; letter-spacing: 0.03em; white-space: nowrap; }
-    body .tema-felipe .fh .stories { order: 2; }
+    .tema-felipe .fh__sub { font-size: 1rem; line-height: 1.55; }
+    body .tema-felipe .fh__cta { width: 100%; justify-content: center; margin-top: 0.25rem; padding: 1.05rem 1rem; font-size: 0.78rem; letter-spacing: 0.03em; white-space: nowrap; }
     body .tema-felipe .fh .stories__anel { width: 3.4rem; height: 3.4rem; }
-    .tema-felipe .fh__sub { order: 3; font-size: 1rem; line-height: 1.55; }
 
     /* números lado a lado, compactos, como uma faixa só */
     .tema-felipe .fnum__grade { grid-template-columns: repeat(3, 1fr); gap: 0; padding-block: 1.6rem; }
