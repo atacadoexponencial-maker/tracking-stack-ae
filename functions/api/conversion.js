@@ -389,6 +389,7 @@ export const KNOWN_PAGE_PATHS = new Set([
   '/workshop-black-exponencial-2026',
   '/obrigado-black-exponencial',
   '/imersao-planejamento-atacado',
+  '/workshop-confirmacao',
 ]);
 
 // '(sem página)' passa direto (não começa com '/'); paths reais só

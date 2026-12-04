@@ -13,3 +13,4 @@ spec.
 | S12 | — (issue avulsa) | concluidas_S12 |
 | S13 | — (issue avulsa) | concluidas_S13 |
 | S14 | — (issue avulsa) | concluidas_S14 |
+| S15 | — (issue avulsa) | concluidas_S15 |
