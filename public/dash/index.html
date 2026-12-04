@@ -1951,6 +1951,7 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
     </section>
 
     <section class="secao" id="secao-workshops">
+      <div class="bloco"><h2>Confirmações de presença <small id="workshops-confirmacoes-nota"></small></h2><div class="tabela-wrap" id="workshops-confirmacoes"></div></div>
       <div class="bloco"><h2>Workshops <small id="workshops-sync-nota"></small></h2><div class="tabela-wrap" id="workshops-lista"></div></div>
       <div class="bloco" id="workshops-detalhe-card" hidden><h2 id="workshops-detalhe-titulo">Detalhe</h2>
         <div><h2 style="margin-top:0.2rem;font-size:0.95rem">Presentes <small>(pelo Meet, equipe já excluída)</small></h2><div class="tabela-wrap" id="workshops-presentes"></div></div>
@@ -3737,6 +3738,19 @@ R.email = async () => {
 };
 
 R.workshops = async () => {
+  // Confirmações da página /workshop-confirmacao (issue S15-01). Requisição
+  // separada: se falhar, a tabela de presença do Meet continua aparecendo.
+  fetchJson('/api/workshop-confirmacao').then((c) => {
+    $('#workshops-confirmacoes-nota').textContent = `${c.evento.nome} · ${c.evento.quando} · ${fmtInt(c.total)} confirmad${c.total === 1 ? 'a' : 'as'}`;
+    const crm = (v) => !v ? 'aguardando' : v.startsWith('ok:') ? 'comentado' : v === 'sem_card' ? 'sem card' : v === 'sem_credencial' ? 'sem credencial' : 'falhou';
+    tabela($('#workshops-confirmacoes'), [
+      { titulo: 'Nome', campo: 'nome', render: (r) => esc(r.nome) },
+      { titulo: 'E-mail', campo: 'email', render: (r) => esc(r.email) },
+      { titulo: 'WhatsApp', campo: 'telefone', render: (r) => esc(r.telefone) },
+      { titulo: 'Confirmou em', num: true, campo: 'criado_em', render: (r) => new Date(r.criado_em * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) },
+      { titulo: 'ClickUp', campo: 'crm_situacao', render: (r) => esc(crm(r.crm_situacao)) },
+    ], c.linhas || [], null, 'Ninguém confirmou ainda.');
+  }).catch(() => { $('#workshops-confirmacoes').innerHTML = '<div class="aviso">Não foi possível carregar as confirmações.</div>'; });
   const dados = await fetchJson('/api/workshops');
   $('#workshops-sync-nota').textContent = dados.last_synced_at
     ? `última sincronização ${new Date(dados.last_synced_at * 1000).toLocaleString('pt-BR')}`

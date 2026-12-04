@@ -1,0 +1,246 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-horizontal-preto.png';
+import { EVENTO } from '../../functions/api/_workshop-confirmacao.js';
+
+// Confirmação de presença no workshop (issue avulsa S15-01), no mesmo visual
+// da página de agendamento (src/pages/agendar.astro). Só coleta e mostra:
+// validação, bloqueio de robô, gravação e o aviso no ClickUp moram em
+// /api/workshop-confirmacao.
+
+const fim = EVENTO.inicio + EVENTO.duracao_min * 60;
+const utc = (t: number) => new Date(t * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const detalhes = `Link da sala: ${EVENTO.meet}`;
+const googleAgenda = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+  action: 'TEMPLATE',
+  text: EVENTO.nome,
+  dates: `${utc(EVENTO.inicio)}/${utc(fim)}`,
+  details: detalhes,
+  location: EVENTO.meet,
+  ctz: 'America/Sao_Paulo',
+});
+const ics = [
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Atacado Exponencial//Workshop//PT', 'METHOD:PUBLISH',
+  'BEGIN:VEVENT',
+  `UID:${EVENTO.slug}@atacadoexponencial.com`,
+  `DTSTAMP:${utc(EVENTO.inicio)}`,
+  `DTSTART:${utc(EVENTO.inicio)}`,
+  `DTEND:${utc(fim)}`,
+  `SUMMARY:${EVENTO.nome}`,
+  `DESCRIPTION:${detalhes}`,
+  `LOCATION:${EVENTO.meet}`,
+  `URL:${EVENTO.meet}`,
+  'END:VEVENT', 'END:VCALENDAR',
+].join('\r\n');
+const icsHref = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+const quando = 'Terça-feira, 9 de dezembro, às 19h (horário de Brasília)';
+---
+
+<BaseLayout
+  title="Confirme sua presença | Workshop Atacado Exponencial"
+  description="Confirme sua presença no Workshop Atacado Exponencial de 9 de dezembro, às 19h."
+  showHeader={false}
+  showFooter={false}
+  noindex
+>
+  <section class="ag">
+    <div class="ag__inner">
+      <div class="ag__painel">
+        <aside class="ag__info">
+          <Image src={logo} alt="Atacado Exponencial" width={939} height={253} loading="eager" class="ag__logo" />
+          <h1 class="ag__titulo">{EVENTO.nome}</h1>
+          <ul class="ag__meta">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>{EVENTO.duracao_min} min</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+              <span>Google Meet</span>
+            </li>
+            <li class="ag__meta-quando">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              <span>{quando}</span>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="ag__principal">
+          <form id="wc-form" novalidate>
+            <h2 class="ag__subtitulo">Confirme sua presença</h2>
+            <div class="wc__data" aria-label="Data do workshop">
+              <span class="wc__dia"><small>dez</small>9</span>
+              <span><strong>Terça-feira, 19h</strong><br />Horário de Brasília</span>
+            </div>
+
+            <div class="ag__campos">
+              <label>Nome <input name="nome" autocomplete="name" required></label>
+              <span class="ag__erro" data-erro="nome"></span>
+              <label>E-mail <input name="email" type="email" autocomplete="email" required></label>
+              <span class="ag__erro" data-erro="email"></span>
+              <label>WhatsApp <input name="telefone" type="tel" autocomplete="tel" placeholder="(11) 98765-4321" required></label>
+              <span class="ag__erro" data-erro="telefone"></span>
+            </div>
+
+            <div id="wc-erro-geral" class="ag__falha" role="alert" hidden></div>
+            <button type="submit" class="btn-cta ag__cta" id="wc-confirmar">Confirmar presença</button>
+          </form>
+
+          <div id="wc-ok" class="wc__ok" hidden>
+            <span class="wc__selo" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <h2 class="ag__subtitulo">Presença confirmada</h2>
+            <p>Te esperamos na terça, 9 de dezembro, às 19h (horário de Brasília).</p>
+            <p class="ag__rotulo">Link da sala</p>
+            <p><a id="wc-meet" class="wc__meet" href={EVENTO.meet} target="_blank" rel="noopener">{EVENTO.meet.replace('https://', '')}</a></p>
+            <p>Salve na sua agenda para não esquecer:</p>
+            <div class="wc__botoes">
+              <a class="btn-cta ag__cta" href={googleAgenda} target="_blank" rel="noopener">Adicionar ao Google Agenda</a>
+              <a class="wc__secundario" href={icsHref} download="workshop-atacado-exponencial.ics">Adicionar a outra agenda</a>
+            </div>
+            <p class="wc__nota">"Outra agenda" baixa um arquivo que abre no iPhone e no Outlook.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
+  const form = $('#wc-form') as HTMLFormElement;
+  const campo = (nome: string) => form.querySelector(`[name="${nome}"]`) as HTMLInputElement;
+
+  function mostrarErros(campos: Record<string, string>) {
+    form.querySelectorAll('[data-erro]').forEach((e) => { (e as HTMLElement).textContent = ''; });
+    for (const [k, msg] of Object.entries(campos || {})) {
+      const el = form.querySelector(`[data-erro="${k}"]`);
+      if (el) el.textContent = msg;
+    }
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const botao = $('#wc-confirmar') as HTMLButtonElement;
+    botao.disabled = true;
+    botao.textContent = 'Confirmando…';
+    $('#wc-erro-geral').hidden = true;
+    let r: Response, d: any;
+    try {
+      r = await fetch('/api/workshop-confirmacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: campo('nome').value, email: campo('email').value, telefone: campo('telefone').value }),
+      });
+      d = await r.json().catch(() => ({}));
+    } catch {
+      r = new Response(null, { status: 599 });
+      d = { error: 'Sem conexão. Confira a internet e tente de novo.' };
+    }
+    if (r.ok) {
+      form.hidden = true;
+      $('#wc-ok').hidden = false;
+      if (window.matchMedia('(max-width: 899px)').matches) $('.ag__principal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    botao.disabled = false;
+    botao.textContent = 'Confirmar presença';
+    mostrarErros(d.campos || {});
+    const geral = $('#wc-erro-geral');
+    geral.textContent = d.error || 'Não foi possível confirmar agora. Tente de novo.';
+    geral.hidden = false;
+  });
+</script>
+
+<style>
+  /* Mesmo visual de src/pages/agendar.astro (classes ag__*). */
+  .ag {
+    min-height: 100dvh;
+    background: hsl(var(--light-bg));
+    color: hsl(var(--light-fg));
+    padding: clamp(1rem, 4vh, 3rem) 1rem;
+    display: flex;
+    align-items: center;
+  }
+  .ag__inner { width: 100%; max-width: 58rem; margin-inline: auto; }
+  .ag__painel {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px rgba(30, 30, 30, 0.08);
+    display: grid;
+    overflow: hidden;
+  }
+  .ag__logo { height: auto; width: 9.5rem; }
+  .ag__info {
+    padding: 1.5rem 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(30, 30, 30, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .ag__titulo { margin: 0; font-size: clamp(1.45rem, 4.5vw, 1.85rem); line-height: 1.15; }
+  .ag__meta { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; color: rgba(30, 30, 30, 0.75); font-size: 0.95rem; }
+  .ag__meta li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .ag__meta svg { width: 1.15rem; height: 1.15rem; flex: none; margin-top: 0.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ag__meta-quando { color: #1e1e1e; font-weight: 700; }
+  .ag__principal { padding: 1.25rem; min-width: 0; }
+  @media (max-width: 899px) { .ag { padding-bottom: 9rem; } }
+  .ag__subtitulo { margin: 0 0 1.1rem; font-size: 1.1rem; }
+
+  @media (min-width: 900px) {
+    .ag { padding: 0; align-items: stretch; }
+    .ag__inner { max-width: none; }
+    .ag__painel { grid-template-columns: 24rem minmax(0, 44rem); justify-content: center; min-height: 100dvh; border-radius: 0; box-shadow: none; }
+    .ag__info { padding: 2.5rem 2.25rem; border-bottom: none; border-right: 1px solid rgba(30, 30, 30, 0.1); }
+    .ag__principal { padding: 2.5rem 3rem; }
+    #wc-form, .wc__ok { max-width: 30rem; }
+  }
+
+  .ag__rotulo { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(30, 30, 30, 0.6); }
+  .ag__campos { display: grid; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .ag__campos label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 700; }
+  .ag__campos input {
+    font: inherit; font-weight: 400; font-size: 1rem; padding: 0.75rem 0.9rem;
+    border-radius: 0.6rem; border: 1px solid rgba(30, 30, 30, 0.25); background: #fff; color: #1e1e1e;
+  }
+  .ag__erro { color: hsl(var(--destructive)); font-size: 0.8rem; }
+  .ag__erro:empty { display: none; }
+  .ag__falha {
+    background: rgba(220, 38, 38, 0.08); color: #9b1c1c; border-radius: 0.6rem;
+    padding: 0.75rem 1rem; margin: 0 0 1rem; font-size: 0.9rem;
+  }
+  .ag__falha[hidden] { display: none; }
+  .ag__cta { width: 100%; justify-content: center; }
+  .ag__cta:disabled { opacity: 0.6; }
+
+  /* O dia único, com as cores do dia escolhido no calendário da agenda. */
+  .wc__data {
+    display: flex; align-items: center; gap: 0.9rem; margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem; border-radius: 0.75rem; background: #dff3e6; color: #1b6b3c; line-height: 1.35;
+  }
+  .wc__data strong { color: #1e1e1e; }
+  .wc__dia {
+    width: 3.1rem; height: 3.1rem; flex: none; border-radius: 9999px; background: #2f9a5d; color: #fff;
+    display: grid; place-content: center; text-align: center; font-weight: 700; font-size: 1.15rem; line-height: 1;
+  }
+  .wc__dia small { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+
+  .wc__ok[hidden] { display: none; }
+  .wc__ok p { margin: 0 0 0.9rem; line-height: 1.5; }
+  .wc__ok .ag__rotulo { margin-bottom: 0.25rem; }
+  .wc__selo {
+    width: 2.75rem; height: 2.75rem; border-radius: 9999px; background: #2f9a5d; color: #fff;
+    display: grid; place-items: center; margin-bottom: 1rem;
+  }
+  .wc__selo svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .wc__meet { color: #1b6b3c; font-weight: 700; word-break: break-all; }
+  .wc__botoes { display: grid; gap: 0.6rem; margin: 0 0 0.9rem; }
+  .wc__secundario {
+    display: block; text-align: center; padding: 0.85rem 1rem; border-radius: 9999px;
+    border: 1px solid #1e1e1e; color: #1e1e1e; font-weight: 700; text-decoration: none;
+  }
+  .wc__secundario:hover { background: #1e1e1e; color: #fff; }
+  .wc__ok .wc__nota { font-size: 0.85rem; color: rgba(30, 30, 30, 0.6); }
+</style>
