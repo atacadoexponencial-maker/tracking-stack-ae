@@ -8,6 +8,9 @@
  *
  * `foto`: a imagem é foto de pessoa (reta, cantos redondos), não capa de PDF
  * inclinada como nas iscas.
+ *
+ * `animacao`: URL de um WebP animado que passa pelas páginas do material. Toca
+ * no lugar da capa; quem pede menos movimento no sistema vê a capa parada.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -23,14 +26,22 @@ interface Props {
   imagem?: ImageMetadata;
   imagemAlt?: string;
   foto?: boolean;
+  animacao?: string;
 }
-const { badge, titulo, subtitulo, listaTitulo = '', itens = [], ctaLabel, nota, imagem, imagemAlt = '', foto = false } = Astro.props;
+const { badge, titulo, subtitulo, listaTitulo = '', itens = [], ctaLabel, nota, imagem, imagemAlt = '', foto = false, animacao } = Astro.props;
 ---
 
 <div class:list={['rosto', { 'rosto--foto': foto }]}>
   {imagem && (
     <div class="rosto__capa">
-      <Image src={imagem} alt={imagemAlt} widths={[280, 560]} sizes="(min-width: 900px) 272px, 176px" loading="eager" />
+      {animacao ? (
+        <picture>
+          <source srcset={animacao} type="image/webp" media="(prefers-reduced-motion: no-preference)" />
+          <Image src={imagem} alt={imagemAlt} widths={[280, 560]} sizes="(min-width: 900px) 272px, 176px" loading="eager" />
+        </picture>
+      ) : (
+        <Image src={imagem} alt={imagemAlt} widths={[280, 560]} sizes="(min-width: 900px) 272px, 176px" loading="eager" />
+      )}
     </div>
   )}
   <div class="rosto__texto">
