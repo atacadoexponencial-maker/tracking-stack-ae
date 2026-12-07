@@ -21,6 +21,10 @@ import { MATERIAIS, FUNIL_MATERIAIS } from '../../data/materiais.js';
 // Capas: 1ª página de cada PDF, em src/assets/materiais/<slug>.png. Ficam fora
 // do catálogo porque ele também é importado pelas Pages Functions.
 const capas = import.meta.glob<{ default: ImageMetadata }>('../../assets/materiais/*.png', { eager: true });
+// Animação opcional: WebP animado com algumas páginas do PDF, em
+// src/assets/materiais/animadas/<slug>.webp. Vai como arquivo, sem reprocessar,
+// para não perder a animação; a capa acima continua como reserva.
+const animacoes = import.meta.glob<string>('../../assets/materiais/animadas/*.webp', { eager: true, query: '?url', import: 'default' });
 
 export function getStaticPaths() {
   return MATERIAIS.map((material) => ({
@@ -32,6 +36,7 @@ export function getStaticPaths() {
 const { slug } = Astro.params;
 const { titulo, subtitulo, itens } = Astro.props;
 const capa = capas[`../../assets/materiais/${slug}.png`]?.default;
+const animacao = animacoes[`../../assets/materiais/animadas/${slug}.webp`];
 ---
 
 <BaseLayout
@@ -51,6 +56,7 @@ const capa = capas[`../../assets/materiais/${slug}.png`]?.default;
       slot="rosto"
       imagem={capa}
       imagemAlt={`Capa do material ${titulo}`}
+      animacao={animacao}
       badge="Material gratuito"
       titulo={titulo}
       subtitulo={subtitulo}
