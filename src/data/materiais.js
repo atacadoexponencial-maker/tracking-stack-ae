@@ -94,8 +94,7 @@ export const MATERIAIS = [
       'Três caminhos para chegar na meta de faturamento, traduzidos em revendedoras novas, churn e recompra.',
       'A meta dividida em trimestres e o calendário do atacado em 2027, mês a mês.',
     ],
-    // PENDENTE: link do PDF no Drive. A capa vai em src/assets/materiais/planejamento.png.
-    destino: '',
+    destino: 'https://drive.google.com/file/d/1wUaU5IIEcZ7hq_ps7aLuSCF_Pt1JwwT1/view',
   },
 ];
 
