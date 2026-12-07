@@ -82,6 +82,21 @@ export const MATERIAIS = [
     ],
     destino: 'https://drive.google.com/file/d/1ltL0lVSCVtzoaWOpYEd7HDktT7BVHRD7/view',
   },
+  {
+    slug: 'planejamento',
+    titulo: 'Planeje o ano do seu atacado',
+    subtitulo:
+      'Um guia prático em 5 passos para transformar a meta de 2027 em número de revendedoras: quantas novas trazer, quantas ativas precisam recomprar e o que fazer em cada mês.',
+    itens: [
+      'Os 6 números para fechar 2026 e saber onde o seu atacado está hoje.',
+      'A conta que transforma esses números no faturamento do mês, com um exemplo preenchido e espaço para a sua.',
+      'No atacado, a venda começa na reposição. Descubra se o seu atacado perde revendedora na entrada ou na recompra.',
+      'Três caminhos para chegar na meta de faturamento, traduzidos em revendedoras novas, churn e recompra.',
+      'A meta dividida em trimestres e o calendário do atacado em 2027, mês a mês.',
+    ],
+    // PENDENTE: link do PDF no Drive. A capa vai em src/assets/materiais/planejamento.png.
+    destino: '',
+  },
 ];
 
 export function materialPorSlug(slug) {
