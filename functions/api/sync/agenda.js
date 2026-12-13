@@ -128,9 +128,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
   }
 
-  // Convites vencidos há mais de 30 dias não servem para nada.
-  await env.DB.prepare('DELETE FROM agenda_convites WHERE expira_em < ? AND token NOT IN (SELECT convite_token FROM agenda_reunioes WHERE convite_token IS NOT NULL)')
-    .bind(t - 30 * 86400).run();
+  // Convites vencidos ficam: o funil da agenda (api/agenda/funil.js) conta os
+  // leads por eles, e agenda_etapas aponta para eles.
 
   return json({ ok: true, ...resumo });
 }

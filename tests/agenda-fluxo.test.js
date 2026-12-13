@@ -316,6 +316,21 @@ test('sync: sem registro do Meet a reunião continua aguardando presença, mesmo
   assert.ok(pend.corpo.rows.every((r) => r.aguardando_presenca));
 });
 
+test('sync: convite vencido há mais de 30 dias com etapa registrada não derruba a rodada e continua no funil', async () => {
+  await configurar();
+  const { id } = db.prepare("SELECT id FROM agenda_tipos WHERE slug = 'consultoria-individual'").get();
+  const t = Math.floor(Date.now() / 1000);
+  const criado = t - 60 * 86400;
+  db.prepare('INSERT INTO agenda_convites (token, tipo_id, nome, email, criado_em, expira_em) VALUES (?, ?, ?, ?, ?, ?)')
+    .run('convite-velho', id, 'Eva', 'eva@loja.com', criado, t - 31 * 86400);
+  db.prepare('INSERT INTO agenda_etapas (convite_token, etapa, criado_em) VALUES (?, ?, ?)').run('convite-velho', 'abriu', criado);
+
+  const s = await syncAgenda.onRequestPost({ request: new Request('https://x', { method: 'POST', headers: { 'x-sync-secret': 's' } }), env });
+  assert.equal(s.status, 200);
+  assert.equal((await s.json()).ok, true);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM agenda_convites WHERE token = 'convite-velho'").get().n, 1);
+});
+
 test('lista: consultorias do Calendly desde 19/10, com nome e Meet, fora dos agendados do período', async () => {
   await configurar({ comercial: false });
   db.exec(readFileSync(new URL('../migrations/0063_calendly_consultorias.sql', import.meta.url), 'utf8'));
