@@ -3,7 +3,7 @@
 // Recebe leads do formulário NATIVO do Meta (Instant Form, funil Sessão
 // Estratégica) coletados da planilha pelo script da VPS, e os injeta no MESMO
 // pipeline dos leads do site: cria/atualiza o card no ClickUp (com a tag
-// `formulario-meta`), faz upsert no GoHighLevel, e registra no D1 para o lead
+// `formulario-meta`) e registra no D1 para o lead
 // aparecer no /dash — SEM disparar Meta CAPI (o lead já nasceu no Meta;
 // reenviar contaria a conversão duas vezes).
 //
@@ -14,7 +14,7 @@
 // Reusa as funções já testadas do tracker.js — a lógica de dedup por
 // telefone/email, retry, lead_dispatch e notificação ao comercial vive lá.
 
-import { sendToClickUp, sendToGHL, isInternalTestEmail } from '../../tracker.js';
+import { sendToClickUp, isInternalTestEmail } from '../../tracker.js';
 import { registrarHorario } from '../_horario-registro.js';
 
 const FUNNEL = 'sessao-estrategica'; // conta junto com os leads de SE do site
@@ -46,7 +46,7 @@ export async function onRequestPost(context) {
     const sessionId = eventId; // 1 sessão sintética por lead → JOIN traz a atribuição
 
     try {
-      // 1. Idempotência: já processado? pula sem tocar em ClickUp/GHL.
+      // 1. Idempotência: já processado? pula sem tocar em ClickUp.
       //    Olha TAMBÉM lead_dispatch (revisão 2026-09-13): o event_log era
       //    gravado por último, então um lead cujo worker morreu entre o ClickUp
       //    e o event_log voltava na rodada seguinte como inédito e ganhava
@@ -100,7 +100,7 @@ export async function onRequestPost(context) {
 
       // 3. Dashboard PRIMEIRO: mesma estrutura do event_log do tracker.js, com
       //    valores neutros (sem navegador/pixel), SEM CAPI (sent_to_meta=0) e
-      //    origin=meta_form. Vai antes do ClickUp/GHL de propósito: é a marca de
+      //    origin=meta_form. Vai antes do ClickUp de propósito: é a marca de
       //    idempotência da checagem do passo 1 — gravada por último, um worker
       //    morto no meio deixava o lead sem marca e ele era reprocessado.
       const isJunk = isInternalTestEmail(email) ? 1 : 0;
@@ -125,9 +125,6 @@ export async function onRequestPost(context) {
 
       // 4. ClickUp (card + dedup + lead_dispatch + notif comercial) com a tag própria.
       await sendToClickUp({ leadData, sessionData, env, eventId, tag: CLICKUP_TAG });
-
-      // 5. GoHighLevel (contato + tag de funil). Best-effort dentro da própria função.
-      await sendToGHL({ leadData, env });
 
       created++;
     } catch (e) {

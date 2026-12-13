@@ -2085,7 +2085,7 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
 
     <section class="secao" id="secao-bloqueios">
       <div class="bloco">
-        <div class="aviso">Estes leads foram barrados na entrada: não foram para o ClickUp, o GoHighLevel, o CRM, o Meta nem o GA4, e não contam nas métricas. <strong>Restaurar</strong> devolve o lead ao ClickUp, ao GoHighLevel e ao CRM, e faz ele voltar a contar. Meta e GA4 ficam de fora: o Meta recusa conversão com mais de 7 dias e o GA4 com mais de 72 horas, então um lead devolvido volta para o comercial, mas não para a otimização da campanha.</div>
+        <div class="aviso">Estes leads foram barrados na entrada: não foram para o ClickUp, o CRM, o Meta nem o GA4, e não contam nas métricas. <strong>Restaurar</strong> devolve o lead ao ClickUp e ao CRM, e faz ele voltar a contar. Meta e GA4 ficam de fora: o Meta recusa conversão com mais de 7 dias e o GA4 com mais de 72 horas, então um lead devolvido volta para o comercial, mas não para a otimização da campanha.</div>
       </div>
       <div class="bloco">
         <h2>Leads bloqueados <small>200 mais recentes · restaurados continuam na lista</small></h2>
@@ -4559,8 +4559,8 @@ R.bloqueios = async () => {
   $('#bloqueios-tabela').onclick = async (ev) => {
     const btn = ev.target.closest('[data-restaurar]');
     if (!btn) return;
-    // Restaurar dispara o lead para ClickUp, GoHighLevel e CRM, e isso não volta atrás.
-    pedirConfirmacao(btn, 'Devolver este lead ao ClickUp, GoHighLevel e CRM?', () => restaurarBloqueio(btn));
+    // Restaurar dispara o lead para ClickUp e CRM, e isso não volta atrás.
+    pedirConfirmacao(btn, 'Devolver este lead ao ClickUp e ao CRM?', () => restaurarBloqueio(btn));
   };
 };
 
