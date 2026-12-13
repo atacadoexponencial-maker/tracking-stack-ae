@@ -29,8 +29,9 @@ export const CATALOGO = [
   { nome: 'LEAD_WEBHOOK_TOKEN_CRM', integracao: 'CRM novo', obrigatoria: true },
   { nome: 'LEAD_WEBHOOK_URL_WHATSAPP', integracao: 'Encaminhamento de lead (WhatsApp)', obrigatoria: false, formato: 'https' },
   { nome: 'LEAD_WEBHOOK_TOKEN_WHATSAPP', integracao: 'Encaminhamento de lead (WhatsApp)', obrigatoria: false },
-  { nome: 'TOKEN_GHL', integracao: 'GoHighLevel', obrigatoria: true },
-  { nome: 'LOCAL_ID', integracao: 'GoHighLevel', obrigatoria: true },
+  // Conta inativa desde 28/10/2026; só o sync de histórico (desligado no cron) ainda lê.
+  { nome: 'TOKEN_GHL', integracao: 'GoHighLevel (fora de uso)', obrigatoria: false },
+  { nome: 'LOCAL_ID', integracao: 'GoHighLevel (fora de uso)', obrigatoria: false },
   { nome: 'MANYCHAT_API', integracao: 'ManyChat', obrigatoria: true },
   { nome: 'ENCHARGE_API_KEY', integracao: 'Encharge', obrigatoria: false },
   { nome: 'GOOGLE_ADS_DEVELOPER_TOKEN', integracao: 'Google Ads', obrigatoria: false },

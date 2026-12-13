@@ -18,7 +18,6 @@
 
 import { extrairEvento } from './_greenn-evento.js';
 import { deveCriarCard, montarCard, TAG_EDICAO } from './_greenn-clickup.js';
-import { sendToGHL } from '../../tracker.js';
 import { inscreverComTag } from '../_manychat.js';
 import { normalizePhone } from '../_hash.js';
 import { registrarHorario } from '../_horario-registro.js';
@@ -161,13 +160,13 @@ export async function onRequestPost(context) {
   // duplica.
   //
   // Dois `waitUntil` separados, e não um só encadeado: o ClickUp e o
-  // GoHighLevel são destinos independentes. Se o CRM estiver fora do ar, o
-  // contato ainda entra no e-mail marketing, e vice-versa.
+  // ManyChat são destinos independentes. Se o CRM estiver fora do ar, o
+  // comprador ainda entra no ManyChat, e vice-versa.
   if (linhaId && deveCriarCard(body)) {
     // A dedup do INSERT OR IGNORE é por (event, entity_id, status, updated_at):
     // a MESMA venda volta como linha nova quando a Greenn reemite o "paid" com
     // outro updated_at (edição da venda, reprocessamento deles). Cada reemissão
-    // rodava as três pontes de novo — comentário repetido no card, tag e fluxo
+    // rodava as pontes de novo — comentário repetido no card, tag e fluxo
     // do ManyChat reaplicados. Antes das pontes, pergunta se esta venda já teve
     // um paid gravado (índice idx_greenn_entidade, 0037). O evento em si fica
     // gravado do mesmo jeito; só as pontes não repetem.
@@ -191,7 +190,6 @@ export async function onRequestPost(context) {
     }
 
     context.waitUntil(pontearParaClickUp(env, body, linhaId));
-    context.waitUntil(pontearParaGHL(env, body));
     context.waitUntil(pontearParaManyChat(env, body));
   }
 
@@ -329,42 +327,9 @@ async function pontearParaClickUp(env, payload, linhaId) {
   }
 }
 
-// PONTE GREENN → GOHIGHLEVEL (e-mail marketing)
-//
-// Mesmo gatilho do ClickUp — venda paga, uma vez só — mas destino independente:
-// roda no próprio waitUntil para que a queda de um não leve o outro junto.
-//
-// `sendToGHL` já faz upsert (dedup por e-mail OU telefone) e aplica a tag de
-// forma ADITIVA, então um comprador que já era lead mantém as tags antigas e
-// ganha esta. Ele também é best-effort por dentro: sem TOKEN_GHL/LOCAL_ID, ou
-// sem e-mail e telefone, apenas desiste com log.
-//
-// A tag sai de `TAG_EDICAO` de propósito — a mesma constante que nomeia a tag do
-// ClickUp. `ghlFunnelTag` prefixa `funil-`, então a tag lá vira
-// `funil-wo-pago-09-09`. Ler as duas do mesmo lugar é o que impede os dois
-// destinos de divergirem quando a próxima turma trocar a edição.
-async function pontearParaGHL(env, payload) {
-  const cliente = payload.client || {};
-  const vendaId = payload.sale && payload.sale.id;
-  try {
-    await sendToGHL({
-      leadData: {
-        nome: cliente.name || '',
-        email: cliente.email || '',
-        telefone: cliente.cellphone || '',
-        funnel: TAG_EDICAO,
-      },
-      env,
-    });
-  } catch (e) {
-    // Só o id da venda: o payload carrega nome, e-mail, telefone e CPF.
-    console.error('greenn — ponte GHL falhou na venda', vendaId, e?.message || e);
-  }
-}
-
 // PONTE GREENN → MANYCHAT (WhatsApp pela API oficial)
 //
-// Mesmo gatilho das outras duas, waitUntil próprio. Inscreve o comprador e
+// Mesmo gatilho do ClickUp, waitUntil próprio. Inscreve o comprador e
 // aplica a tag da edição e dispara o fluxo de confirmação da compra.
 //
 // O telefone é normalizado com o MESMO `normalizePhone` do resto do projeto

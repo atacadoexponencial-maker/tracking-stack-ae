@@ -4,13 +4,13 @@
 // Consome a aba "Bloqueios" do dashboard. Endpoint ADITIVO: nenhum endpoint
 // existente foi alterado.
 //
-// A restauração NÃO reimplementa o envio: importa sendToClickUp/sendToGHL/
-// sendToCRM do próprio tracker.js, que são as mesmas funções que o formulário
+// A restauração NÃO reimplementa o envio: importa sendToClickUp/sendToCRM
+// do próprio tracker.js, que são as mesmas funções que o formulário
 // usa. Uma segunda cópia da regra de envio aqui divergiria em silêncio — o lead
 // devolvido cairia no ClickUp com campos diferentes do lead normal, e ninguém
 // perceberia até alguém comparar dois cards à mão.
 
-import { sendToClickUp, sendToGHL, sendToCRM } from '../tracker.js';
+import { sendToClickUp, sendToCRM } from '../tracker.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -74,7 +74,6 @@ export async function onRequestPost(context) {
   // alguém notar o engano. Fingir que mandamos seria pior que não mandar.
   const destinos = [
     { label: 'ClickUp', fn: () => sendToClickUp({ leadData, sessionData, env, eventId: linha.event_id || '' }) },
-    { label: 'GoHighLevel', fn: () => sendToGHL({ leadData, env }) },
   ];
   for (const dest of [
     { url: env.LEAD_WEBHOOK_URL_CRM, token: env.LEAD_WEBHOOK_TOKEN_CRM, label: 'Supabase/CRM' },
