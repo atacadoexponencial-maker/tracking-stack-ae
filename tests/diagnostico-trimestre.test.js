@@ -64,3 +64,54 @@ test('só avança com o bloco todo respondido', () => {
   assert.equal(respondidas({ 1: 'sim', 2: 'sim', 3: 'sim', 4: 'sim', 5: 'parte' }, 'entrada'), true);
   assert.equal(respondidas({ 6: 'sim', 7: 'sim', 8: 'sim', 9: 'sim', 10: 'sim' }, 'recompra'), false);
 });
+
+// ---- Gravação na planilha (functions/api/planejamento-trimestre.js) ----
+import { processarDiagnostico, CABECALHO } from '../functions/api/planejamento-trimestre.js';
+
+const EXEMPLO = { 1: 'sim', 2: 'nao', 3: 'parte', 4: 'nao', 5: 'nao', 6: 'sim', 7: 'sim', 8: '4ou5', 9: 'parte', 10: 'sim' };
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+const pedido = (corpo, ua = UA) => new Request('https://x/api/planejamento-trimestre', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'user-agent': ua, 'cf-connecting-ip': '200.10.20.30' },
+  body: JSON.stringify(corpo),
+});
+
+test('diagnóstico concluído vira uma linha com as notas refeitas no servidor', async () => {
+  const gravadas = [];
+  const r = await processarDiagnostico({
+    request: pedido({ nome: 'Ana', marca: 'Marca X', respostas: EXEMPLO }),
+    env: {}, agoraMs: Date.parse('2026-12-16T14:30:00Z'),
+    gravar: async (_env, dados) => { gravadas.push(dados); },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(gravadas.length, 1);
+  const { linha, cabecalho, criarAba } = gravadas[0];
+  assert.equal(criarAba, true);
+  assert.equal(linha.length, cabecalho.length);
+  assert.deepEqual(cabecalho, CABECALHO);
+  assert.deepEqual(linha.slice(0, 11), ['16/12/2026 11:30:00', 'Ana', 'Marca X', '4,5', 'Atacado travado', '7', '2', 'Recompra Escalável', '', '1, 6, 7, 10', '3, 8, 9']);
+  assert.equal(linha[11], 'Sim, é assim hoje');
+  assert.equal(linha[18], '4 ou 5');
+});
+
+test('resposta faltando ou inventada não grava', async () => {
+  let gravou = false;
+  const gravar = async () => { gravou = true; };
+  const semP8 = { ...EXEMPLO }; delete semP8[8];
+  let r = await processarDiagnostico({ request: pedido({ nome: 'Ana', marca: 'X', respostas: semP8 }), env: {}, gravar });
+  assert.equal(r.status, 400);
+  r = await processarDiagnostico({ request: pedido({ nome: 'Ana', marca: 'X', respostas: { ...EXEMPLO, 1: 'talvez' } }), env: {}, gravar });
+  assert.equal(r.status, 400);
+  r = await processarDiagnostico({ request: pedido({ nome: '', marca: 'X', respostas: EXEMPLO }), env: {}, gravar });
+  assert.equal(r.status, 400);
+  assert.equal(gravou, false);
+});
+
+test('robô recebe ok e não vira linha; falha da planilha devolve 502', async () => {
+  let gravou = false;
+  let r = await processarDiagnostico({ request: pedido({ nome: 'Ana', marca: 'X', respostas: EXEMPLO }, 'Googlebot/2.1'), env: {}, gravar: async () => { gravou = true; } });
+  assert.equal(r.status, 200);
+  assert.equal(gravou, false);
+  r = await processarDiagnostico({ request: pedido({ nome: 'Ana', marca: 'X', respostas: EXEMPLO }), env: {}, gravar: async () => { throw new Error('x'); } });
+  assert.equal(r.status, 502);
+});

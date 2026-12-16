@@ -37,7 +37,7 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
       <div class="dg-acoes">
         <button type="button" class="dg-botao dg-botao--primario" data-ir="2">Começar o diagnóstico</button>
       </div>
-      <p class="dg-aviso">Suas respostas ficam salvas só neste navegador.</p>
+      <p class="dg-aviso">Suas respostas ficam salvas neste navegador, e o diagnóstico final vai para a equipe do Atacado Exponencial.</p>
     </section>
 
     <!-- Telas 2 e 3 com cara de quiz: respostas em cartões, barra de progresso e rolagem
@@ -261,8 +261,22 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
     }
   }
 
+  // Manda o diagnóstico concluído para a planilha da equipe, uma vez por resposta.
+  // A conta é refeita no servidor; aqui só vão nome, marca e respostas.
+  function enviar() {
+    if ((estado as any).enviado) return;
+    fetch('/api/planejamento-trimestre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: estado.nome, marca: estado.marca, respostas: estado.respostas }),
+      keepalive: true,
+    }).then((r) => {
+      if (r.ok) { (estado as any).enviado = true; salvar(); }
+    }).catch(() => { /* sem rede: tenta de novo na próxima vez que o resultado abrir */ });
+  }
+
   function mostrar(tela: number) {
-    if (tela === 4) montarResultado();
+    if (tela === 4) { montarResultado(); enviar(); }
     document.querySelectorAll<HTMLElement>('.dg-tela').forEach((s) => {
       s.hidden = s.dataset.tela !== String(tela);
     });
