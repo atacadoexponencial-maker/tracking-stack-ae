@@ -47,7 +47,9 @@ export async function onRequest(context) {
     // Hotseat com Giulliano Puga (16/11/2026): marketing interno, mesma regra.
     && !url.pathname.startsWith('/hotseat-giulliano-puga')
     // Inscrição do grupo gratuito na mesma mentoria: mesma regra.
-    && !url.pathname.startsWith('/mentoria-giulliano-puga');
+    && !url.pathname.startsWith('/mentoria-giulliano-puga')
+    // Diagnóstico do 1º trimestre (Encontro das 11): ferramenta de mentorado, mesma regra.
+    && !url.pathname.startsWith('/planejamento-trimestre');
 
   if (!isPageRequest) {
     return next();
