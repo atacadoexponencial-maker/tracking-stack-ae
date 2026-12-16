@@ -1,0 +1,400 @@
+---
+// Diagnóstico automático do 1º trimestre de 2027, para o mentorado responder
+// depois do Encontro das 11.
+//
+// Página de ferramenta, não landing page: usa o `SemRastreioLayout` (sem pixel,
+// sem GA4, sem aviso de cookies) e fica fora das sessões em
+// `functions/_middleware.js`. As respostas ficam só no localStorage do
+// navegador; a conta da nota vive em `src/scripts/diagnostico-trimestre.js`.
+// Visual na mesma linha do planner da Black (paleta escura do DESIGN.md).
+
+import SemRastreioLayout from '../layouts/SemRastreioLayout.astro';
+import { PERGUNTAS, RESPOSTAS_PADRAO, RESPOSTAS_P8 } from '../scripts/diagnostico-trimestre.js';
+
+const entrada = PERGUNTAS.filter((p) => p.bloco === 'entrada');
+const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
+---
+
+<SemRastreioLayout title="Diagnóstico do seu atacado | 1º trimestre de 2027" description="Diagnóstico do 1º trimestre de 2027 do Atacado Exponencial.">
+  <main class="dg">
+    <!-- Tela 1 · Abertura -->
+    <section class="dg-tela" data-tela="1">
+      <p class="dg-kicker">Encontro das 11 · Planejamento do 1º trimestre de 2027</p>
+      <h1 class="dg-titulo">Diagnóstico do seu atacado</h1>
+      <p class="dg-sub">10 perguntas, 3 minutos. No fim você sabe onde o seu atacado vaza e qual frente atacar em janeiro, fevereiro e março.</p>
+      <p class="dg-instrucao">Responda pelo que acontece hoje na sua marca, não pelo que você gostaria que acontecesse. Diagnóstico bonito gera plano errado.</p>
+
+      <div class="dg-campo">
+        <label for="dg-nome">Seu nome</label>
+        <input id="dg-nome" name="nome" type="text" autocomplete="given-name" />
+      </div>
+      <div class="dg-campo">
+        <label for="dg-marca">Nome da sua marca</label>
+        <input id="dg-marca" name="marca" type="text" autocomplete="organization" />
+      </div>
+
+      <p class="dg-recado" data-recado="1" role="status" aria-live="polite"></p>
+      <div class="dg-acoes">
+        <button type="button" class="dg-botao dg-botao--primario" data-ir="2">Começar o diagnóstico</button>
+      </div>
+      <p class="dg-aviso">Suas respostas ficam salvas só neste navegador.</p>
+    </section>
+
+    <!-- Tela 2 · Entrada -->
+    <section class="dg-tela" data-tela="2" hidden>
+      <p class="dg-kicker">Parte 1 de 2</p>
+      <h2 class="dg-titulo">Como entra revendedora nova</h2>
+      <p class="dg-sub">Do primeiro contato até o primeiro pedido pago.</p>
+
+      {entrada.map((p) => (
+        <fieldset class="dg-pergunta">
+          <legend><span class="dg-num">{p.n}</span>{p.texto}</legend>
+          <div class="dg-opcoes">
+            {RESPOSTAS_PADRAO.map((r) => (
+              <label class="dg-opcao"><input type="radio" name={`p${p.n}`} value={r.valor} /><span>{r.texto}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <p class="dg-recado" data-recado="2" role="status" aria-live="polite"></p>
+      <div class="dg-acoes">
+        <button type="button" class="dg-botao dg-botao--primario" data-ir="3">Próximo</button>
+      </div>
+    </section>
+
+    <!-- Tela 3 · Recompra -->
+    <section class="dg-tela" data-tela="3" hidden>
+      <p class="dg-kicker">Parte 2 de 2</p>
+      <h2 class="dg-titulo">O que acontece depois do primeiro pedido</h2>
+      <p class="dg-sub">A primeira compra é um teste. A recompra é o que faz a carteira crescer.</p>
+
+      {recompra.map((p) => (
+        <fieldset class="dg-pergunta">
+          <legend><span class="dg-num">{p.n}</span>{p.texto}</legend>
+          {p.nota && <p class="dg-nota-pergunta">{p.nota}</p>}
+          <div class="dg-opcoes">
+            {(p.escala ? RESPOSTAS_P8 : RESPOSTAS_PADRAO).map((r) => (
+              <label class="dg-opcao"><input type="radio" name={`p${p.n}`} value={r.valor} /><span>{r.texto}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <p class="dg-recado" data-recado="3" role="status" aria-live="polite"></p>
+      <div class="dg-acoes">
+        <button type="button" class="dg-botao dg-botao--primario" data-ir="4">Ver meu diagnóstico</button>
+      </div>
+    </section>
+
+    <!-- Tela 4 · Resultado (preenchida pelo script) -->
+    <section class="dg-tela dg-resultado" data-tela="4" hidden>
+      <p class="dg-kicker">Diagnóstico · 1º trimestre de 2027</p>
+      <h2 class="dg-titulo" data-r="titulo"></h2>
+      <p class="dg-sub" data-r="apoio"></p>
+
+      <div class="dg-cartao">
+        <p class="dg-faixa" data-r="faixa-nome"></p>
+        <p data-r="faixa-texto"></p>
+      </div>
+
+      <div class="dg-barras">
+        <div class="dg-barra">
+          <div class="dg-barra__topo"><span>Entrada Previsível de novos revendedores</span><strong data-r="nota-entrada"></strong></div>
+          <div class="dg-barra__trilho"><div class="dg-barra__cheio" data-r="barra-entrada"></div></div>
+        </div>
+        <div class="dg-barra">
+          <div class="dg-barra__topo"><span>Recompra Escalável de revendedores ativos</span><strong data-r="nota-recompra"></strong></div>
+          <div class="dg-barra__trilho"><div class="dg-barra__cheio" data-r="barra-recompra"></div></div>
+        </div>
+      </div>
+
+      <h3 class="dg-secao">Onde está o vazamento</h3>
+      <p data-r="vazamento"></p>
+
+      <h3 class="dg-secao">Suas frentes do trimestre</h3>
+      <div class="dg-frentes" data-r="frentes"></div>
+
+      <h3 class="dg-secao">O que travou nas suas respostas</h3>
+      <div data-r="travou"></div>
+
+      <div class="dg-cartao dg-proximos">
+        <h3 class="dg-secao dg-secao--sem-linha">Antes do Natal, janeiro pronto</h3>
+        <ul>
+          <li>Os 6 números de 2026 levantados por alguém do time</li>
+          <li>Dono da meta de novas e dono da recompra definidos</li>
+          <li>Campanha de janeiro pronta para entrar no ar na segunda, 04/01</li>
+          <li>Data para fevereiro ficar pronto: até 12/01</li>
+        </ul>
+      </div>
+
+      <p class="dg-fechamento">Leve as frentes para a aba 5 da planilha do Planejamento do 1º Trimestre e coloque um nome e um prazo em cada uma.</p>
+
+      <div class="dg-acoes dg-acoes--fim">
+        <button type="button" class="dg-botao dg-botao--primario" id="dg-imprimir">Imprimir meu diagnóstico</button>
+        <button type="button" class="dg-botao dg-botao--secundario" id="dg-refazer">Refazer</button>
+      </div>
+    </section>
+  </main>
+</SemRastreioLayout>
+
+<script>
+  import {
+    PERGUNTAS, FAIXAS, FRENTES, VAZAMENTOS,
+    calcularDiagnostico, respondidas, formatarNota,
+  } from '../scripts/diagnostico-trimestre.js';
+
+  const CHAVE = 'diagnostico-tri1-2027';
+  const RECADO_PERGUNTAS = 'Responda todas as perguntas para seguir.';
+
+  type Estado = { tela: number; nome: string; marca: string; respostas: Record<string, string> };
+
+  function ler(): Estado {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+      if (salvo && typeof salvo === 'object') return { tela: 1, nome: '', marca: '', respostas: {}, ...salvo };
+    } catch (e) { /* armazenamento bloqueado ou corrompido */ }
+    return { tela: 1, nome: '', marca: '', respostas: {} };
+  }
+
+  let estado = ler();
+
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) { /* segue sem salvar */ }
+  }
+
+  const nome = document.getElementById('dg-nome') as HTMLInputElement;
+  const marca = document.getElementById('dg-marca') as HTMLInputElement;
+
+  function preencherFormulario() {
+    nome.value = estado.nome;
+    marca.value = estado.marca;
+    document.querySelectorAll<HTMLInputElement>('.dg-opcao input').forEach((input) => {
+      input.checked = estado.respostas[input.name.slice(1)] === input.value;
+    });
+  }
+
+  function recado(tela: number, texto: string) {
+    const el = document.querySelector(`[data-recado="${tela}"]`);
+    if (el) el.textContent = texto;
+  }
+
+  function el(tag: string, classe?: string, texto?: string) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+
+  function texto(chave: string, valor: string) {
+    const alvo = document.querySelector(`[data-r="${chave}"]`);
+    if (alvo) alvo.textContent = valor;
+  }
+
+  function listaDeGargalos(numeros: number[]) {
+    const ol = el('ul', 'dg-gargalos');
+    numeros.forEach((n) => {
+      const p = PERGUNTAS.find((q) => q.n === n)!;
+      const li = el('li');
+      li.append(el('strong', '', p.gargalo), el('span', '', p.acao));
+      ol.append(li);
+    });
+    return ol;
+  }
+
+  function montarResultado() {
+    const r = calcularDiagnostico(estado.respostas);
+    texto('titulo', `${estado.marca}, a nota do seu atacado é ${formatarNota(r.nota)}`);
+    texto('apoio', `${estado.nome}, isto é o que suas respostas dizem sobre janeiro, fevereiro e março.`);
+    texto('faixa-nome', FAIXAS[r.faixa].nome);
+    texto('faixa-texto', FAIXAS[r.faixa].texto);
+    texto('nota-entrada', `${r.notaEntrada}/10`);
+    texto('nota-recompra', `${r.notaRecompra}/10`);
+    (document.querySelector('[data-r="barra-entrada"]') as HTMLElement).style.width = `${r.notaEntrada * 10}%`;
+    (document.querySelector('[data-r="barra-recompra"]') as HTMLElement).style.width = `${r.notaRecompra * 10}%`;
+    texto('vazamento', VAZAMENTOS[r.vazamento]);
+
+    const frentes = document.querySelector('[data-r="frentes"]')!;
+    frentes.replaceChildren();
+    const cartaoFrente = (n: number, bloco: 'entrada' | 'recompra') => {
+      const c = el('div', 'dg-cartao dg-frente');
+      c.append(el('p', 'dg-frente__nome', `Frente ${n} · ${FRENTES[bloco].nome}`), el('p', 'dg-frente__numero', `Número que ela move: ${FRENTES[bloco].numero}`));
+      return c;
+    };
+    frentes.append(cartaoFrente(1, r.frente1));
+    if (r.frente2) {
+      frentes.append(cartaoFrente(2, r.frente2));
+    } else {
+      const c = el('div', 'dg-cartao dg-frente dg-frente--so');
+      const p = el('p');
+      p.append(el('strong', '', 'Uma frente só.'), document.createTextNode(' O outro lado da sua Equação está de pé. Mantenha a rotina dele e ponha a energia do trimestre na Frente 1.'));
+      c.append(p);
+      frentes.append(c);
+    }
+
+    const travou = document.querySelector('[data-r="travou"]')!;
+    travou.replaceChildren();
+    if (r.gargalos.length) travou.append(listaDeGargalos(r.gargalos));
+    if (r.atencao.length) {
+      const bloco = el('div', 'dg-atencao');
+      bloco.append(el('h4', '', 'Pontos de atenção'), listaDeGargalos(r.atencao));
+      travou.append(bloco);
+    }
+    if (!r.gargalos.length && !r.atencao.length) {
+      travou.append(el('p', 'dg-nenhum', 'Nenhum gargalo marcado. Confira se quem respondeu foi quem olha os números todo dia.'));
+    }
+  }
+
+  function mostrar(tela: number) {
+    if (tela === 4) montarResultado();
+    document.querySelectorAll<HTMLElement>('.dg-tela').forEach((s) => {
+      s.hidden = s.dataset.tela !== String(tela);
+    });
+    estado.tela = tela;
+    salvar();
+    window.scrollTo({ top: 0 });
+  }
+
+  function podeIr(destino: number) {
+    if (destino === 2) {
+      if (!estado.nome.trim() || !estado.marca.trim()) { recado(1, 'Preencha seu nome e o nome da sua marca.'); return false; }
+    }
+    if (destino === 3 && !respondidas(estado.respostas, 'entrada')) { recado(2, RECADO_PERGUNTAS); return false; }
+    if (destino === 4 && !respondidas(estado.respostas, 'recompra')) { recado(3, RECADO_PERGUNTAS); return false; }
+    return true;
+  }
+
+  nome.addEventListener('input', () => { estado.nome = nome.value; salvar(); });
+  marca.addEventListener('input', () => { estado.marca = marca.value; salvar(); });
+  document.querySelectorAll<HTMLInputElement>('.dg-opcao input').forEach((input) => {
+    input.addEventListener('change', () => {
+      estado.respostas[input.name.slice(1)] = input.value;
+      salvar();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const destino = Number(botao.dataset.ir);
+      if (!podeIr(destino)) return;
+      recado(destino - 1, '');
+      mostrar(destino);
+    });
+  });
+
+  document.getElementById('dg-imprimir')!.addEventListener('click', () => window.print());
+  document.getElementById('dg-refazer')!.addEventListener('click', () => {
+    estado = { tela: 1, nome: '', marca: '', respostas: {} };
+    preencherFormulario();
+    mostrar(1);
+  });
+
+  preencherFormulario();
+  // Volta para onde a pessoa parou, desde que as telas anteriores estejam completas.
+  let inicio = 1;
+  for (const t of [2, 3, 4]) {
+    if (t <= estado.tela && podeIr(t)) inicio = t; else break;
+  }
+  [1, 2, 3].forEach((t) => recado(t, ''));
+  mostrar(inicio);
+</script>
+
+<style is:global>
+  :root {
+    --dg-fundo: #1e1e1e;
+    --dg-superficie: #242424;
+    --dg-superficie-alta: #2a2a2a;
+    --dg-traco: #393536;
+    --dg-texto: #ffffff;
+    --dg-fraco: #a6a6a6;
+    --dg-destaque: #b8ada1;
+    --dg-alerta: #e0b34c;
+    --dg-raio: 0.75rem;
+  }
+
+  body { background: var(--dg-fundo); color: var(--dg-texto); }
+
+  .dg { max-width: 44rem; margin-inline: auto; padding: 3rem 1.1rem 4rem; }
+  .dg-tela[hidden] { display: none; }
+
+  .dg-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dg-destaque); }
+  .dg-titulo { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 700; line-height: 1.15; margin-top: 0.6rem; }
+  .dg-sub { color: var(--dg-fraco); font-size: 1.02rem; line-height: 1.55; margin-top: 0.8rem; }
+  .dg-instrucao { margin-top: 1.4rem; padding: 1rem 1.1rem; background: var(--dg-superficie); border-radius: var(--dg-raio); font-size: 0.95rem; line-height: 1.55; }
+
+  .dg-campo { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.3rem; }
+  .dg-campo label { font-size: 0.9rem; font-weight: 700; }
+  .dg-campo input {
+    font: inherit; color: var(--dg-texto); background: var(--dg-superficie-alta);
+    border: 1px solid var(--dg-traco); border-radius: 0.5rem; padding: 0.8rem 0.9rem;
+  }
+  .dg-campo input:focus { outline: 2px solid var(--dg-destaque); outline-offset: 1px; }
+
+  .dg-aviso { font-size: 0.78rem; color: var(--dg-fraco); margin-top: 1rem; }
+  .dg-recado { color: var(--dg-alerta); font-size: 0.9rem; margin-top: 1rem; min-height: 1px; }
+
+  .dg-pergunta { border: none; margin: 1.6rem 0 0; padding: 1.2rem 1.1rem; background: var(--dg-superficie); border-radius: var(--dg-raio); }
+  .dg-pergunta legend { float: left; width: 100%; font-weight: 700; font-size: 1rem; line-height: 1.4; display: flex; gap: 0.7rem; }
+  .dg-num { flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--dg-traco); display: inline-grid; place-items: center; font-size: 0.8rem; font-feature-settings: 'tnum'; }
+  .dg-nota-pergunta { clear: both; padding-top: 0.6rem; font-size: 0.82rem; color: var(--dg-fraco); line-height: 1.5; }
+  .dg-opcoes { clear: both; display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.9rem; }
+  .dg-opcao {
+    display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;
+    background: var(--dg-superficie-alta); border: 1px solid var(--dg-traco); border-radius: 0.5rem;
+    padding: 0.6rem 0.8rem; font-size: 0.9rem;
+  }
+  .dg-opcao input { accent-color: var(--dg-destaque); margin: 0; }
+  .dg-opcao:has(input:checked) { border-color: var(--dg-texto); background: #333; }
+
+  .dg-acoes { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 1.8rem; flex-wrap: wrap; }
+  .dg-botao {
+    font: inherit; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    border-radius: 0.5rem; padding: 0.95rem 1.5rem; cursor: pointer; border: 1px solid var(--dg-texto);
+  }
+  .dg-botao--primario { background: var(--dg-texto); color: var(--dg-fundo); }
+  .dg-botao--secundario { background: transparent; color: var(--dg-texto); border-color: var(--dg-traco); }
+
+  .dg-cartao { background: var(--dg-superficie); border-radius: var(--dg-raio); padding: 1.2rem 1.2rem; margin-top: 1.4rem; line-height: 1.55; }
+  .dg-faixa { font-weight: 700; font-size: 1.15rem; color: var(--dg-alerta); margin-bottom: 0.4rem; }
+
+  .dg-barras { margin-top: 1.6rem; display: grid; gap: 1.1rem; }
+  .dg-barra__topo { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; }
+  .dg-barra__topo strong { font-feature-settings: 'tnum'; white-space: nowrap; }
+  .dg-barra__trilho { height: 0.6rem; background: var(--dg-superficie-alta); border-radius: 99px; margin-top: 0.45rem; overflow: hidden; }
+  .dg-barra__cheio { height: 100%; background: var(--dg-destaque); border-radius: 99px; }
+
+  .dg-secao { font-size: 1.05rem; font-weight: 700; margin-top: 2.2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--dg-traco); margin-bottom: 0.8rem; }
+  .dg-secao--sem-linha { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .dg-resultado p { line-height: 1.6; }
+
+  .dg-frentes { display: grid; gap: 0.8rem; }
+  .dg-frentes .dg-cartao { margin-top: 0; }
+  .dg-frente__nome { font-weight: 700; font-size: 1.05rem; }
+  .dg-frente__numero { color: var(--dg-fraco); font-size: 0.92rem; margin-top: 0.2rem; }
+  .dg-frente--so { background: transparent; border: 1px dashed var(--dg-traco); }
+
+  .dg-gargalos { list-style: none; padding: 0; display: grid; gap: 0.7rem; }
+  .dg-gargalos li { background: var(--dg-superficie); border-radius: var(--dg-raio); padding: 0.9rem 1.1rem; display: grid; gap: 0.25rem; line-height: 1.5; }
+  .dg-gargalos span { color: var(--dg-fraco); font-size: 0.92rem; }
+  .dg-atencao { margin-top: 1.4rem; }
+  .dg-atencao h4 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dg-destaque); margin-bottom: 0.6rem; }
+  .dg-atencao .dg-gargalos li { padding: 0.7rem 1rem; font-size: 0.9rem; }
+  .dg-nenhum { color: var(--dg-fraco); font-style: italic; }
+
+  .dg-proximos ul { margin: 0.7rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+  .dg-fechamento { margin-top: 1.4rem; font-weight: 700; }
+
+  @media (max-width: 520px) {
+    .dg { padding-top: 2rem; }
+    .dg-opcao { flex: 1 1 100%; }
+    .dg-acoes .dg-botao { width: 100%; }
+  }
+
+  @media print {
+    :root { --dg-fundo: #fff; --dg-superficie: #f4f1ee; --dg-superficie-alta: #e8e3de; --dg-traco: #ccc; --dg-texto: #111; --dg-fraco: #444; --dg-destaque: #6f6154; --dg-alerta: #8a5a00; }
+    .dg { padding: 0; max-width: none; }
+    .dg-acoes { display: none; }
+    .dg-cartao, .dg-gargalos li { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>

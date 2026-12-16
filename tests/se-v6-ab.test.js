@@ -28,6 +28,7 @@ const FORA_DA_LISTA = new Set([
   '/materiais/[slug]',
   '/mentoria-giulliano-puga',
   '/obrigado-imersao-planejamento-atacado',
+  '/planejamento-trimestre',
   '/planner-workshop-black',
   '/privacy-policy',
   '/reuniao',
