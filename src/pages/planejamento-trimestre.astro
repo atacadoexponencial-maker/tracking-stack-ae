@@ -40,95 +40,96 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
       <p class="dg-aviso">Suas respostas ficam salvas só neste navegador.</p>
     </section>
 
-    <!-- Tela 2 · Entrada -->
-    <section class="dg-tela" data-tela="2" hidden>
-      <p class="dg-kicker">Parte 1 de 2</p>
-      <h2 class="dg-titulo">Como entra revendedora nova</h2>
-      <p class="dg-sub">Do primeiro contato até o primeiro pedido pago.</p>
+    <!-- Telas 2 e 3 com cara de quiz: respostas em cartões, barra de progresso e rolagem
+         automática para a próxima pergunta. -->
+    {[
+      { tela: 2, kicker: 'Parte 1 de 2', titulo: 'Como entra revendedora nova', sub: 'Do primeiro contato até o primeiro pedido pago.', perguntas: entrada },
+      { tela: 3, kicker: 'Parte 2 de 2', titulo: 'O que acontece depois do primeiro pedido', sub: 'A primeira compra é um teste. A recompra é o que faz a carteira crescer.', perguntas: recompra },
+    ].map((parte) => (
+      <section class="dg-tela dg-quiz" data-tela={parte.tela} hidden>
+        <div class="dg-progresso">
+          <button type="button" class="dg-voltar" data-voltar aria-label="Voltar">←</button>
+          <div class="dg-progresso__trilho"><div class="dg-progresso__cheio" data-progresso></div></div>
+          <span class="dg-progresso__conta" data-conta></span>
+        </div>
+        <p class="dg-kicker">{parte.kicker}</p>
+        <h2 class="dg-titulo">{parte.titulo}</h2>
+        <p class="dg-sub">{parte.sub}</p>
 
-      {entrada.map((p) => (
-        <fieldset class="dg-pergunta">
-          <legend><span class="dg-num">{p.n}</span>{p.texto}</legend>
-          <div class="dg-opcoes">
-            {RESPOSTAS_PADRAO.map((r) => (
-              <label class="dg-opcao"><input type="radio" name={`p${p.n}`} value={r.valor} /><span>{r.texto}</span></label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+        {parte.perguntas.map((p) => (
+          <fieldset class="dg-pergunta" data-passo={p.n}>
+            <legend><span class="dg-num">{p.n}</span><span>{p.texto}</span></legend>
+            {p.nota && <p class="dg-nota-pergunta">{p.nota}</p>}
+            <div class="dg-opcoes">
+              {(p.escala ? RESPOSTAS_P8 : RESPOSTAS_PADRAO).map((r) => (
+                <label class="dg-opcao"><input type="radio" name={`p${p.n}`} value={r.valor} /><span>{r.texto}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
 
-      <p class="dg-recado" data-recado="2" role="status" aria-live="polite"></p>
-      <div class="dg-acoes">
-        <button type="button" class="dg-botao dg-botao--primario" data-ir="3">Próximo</button>
-      </div>
-    </section>
-
-    <!-- Tela 3 · Recompra -->
-    <section class="dg-tela" data-tela="3" hidden>
-      <p class="dg-kicker">Parte 2 de 2</p>
-      <h2 class="dg-titulo">O que acontece depois do primeiro pedido</h2>
-      <p class="dg-sub">A primeira compra é um teste. A recompra é o que faz a carteira crescer.</p>
-
-      {recompra.map((p) => (
-        <fieldset class="dg-pergunta">
-          <legend><span class="dg-num">{p.n}</span>{p.texto}</legend>
-          {p.nota && <p class="dg-nota-pergunta">{p.nota}</p>}
-          <div class="dg-opcoes">
-            {(p.escala ? RESPOSTAS_P8 : RESPOSTAS_PADRAO).map((r) => (
-              <label class="dg-opcao"><input type="radio" name={`p${p.n}`} value={r.valor} /><span>{r.texto}</span></label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-
-      <p class="dg-recado" data-recado="3" role="status" aria-live="polite"></p>
-      <div class="dg-acoes">
-        <button type="button" class="dg-botao dg-botao--primario" data-ir="4">Ver meu diagnóstico</button>
-      </div>
-    </section>
+        <p class="dg-recado" data-recado={parte.tela} role="status" aria-live="polite"></p>
+        <div class="dg-acoes">
+          <button type="button" class="dg-botao dg-botao--primario" data-ir={parte.tela + 1}>{parte.tela === 2 ? 'Próximo' : 'Ver meu diagnóstico'}</button>
+        </div>
+      </section>
+    ))}
 
     <!-- Tela 4 · Resultado (preenchida pelo script) -->
     <section class="dg-tela dg-resultado" data-tela="4" hidden>
-      <p class="dg-kicker">Diagnóstico · 1º trimestre de 2027</p>
-      <h2 class="dg-titulo" data-r="titulo"></h2>
-      <p class="dg-sub" data-r="apoio"></p>
-
-      <div class="dg-cartao">
-        <p class="dg-faixa" data-r="faixa-nome"></p>
-        <p data-r="faixa-texto"></p>
+      <div class="dg-hero" data-r="hero">
+        <p class="dg-kicker">Diagnóstico · 1º trimestre de 2027</p>
+        <div class="dg-anel">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="dg-anel__fundo" cx="60" cy="60" r="52" />
+            <circle class="dg-anel__cheio" cx="60" cy="60" r="52" data-r="anel" />
+          </svg>
+          <div class="dg-anel__centro">
+            <strong data-r="nota"></strong>
+            <span>de 10</span>
+          </div>
+        </div>
+        <p class="dg-selo" data-r="faixa-nome"></p>
+        <h2 class="dg-hero__titulo" data-r="titulo"></h2>
+        <p class="dg-hero__apoio" data-r="apoio"></p>
+        <p class="dg-hero__faixa" data-r="faixa-texto"></p>
       </div>
 
-      <div class="dg-barras">
-        <div class="dg-barra">
-          <div class="dg-barra__topo"><span>Entrada Previsível de novos revendedores</span><strong data-r="nota-entrada"></strong></div>
+      <div class="dg-placar">
+        <div class="dg-placar__item" data-r="tile-entrada">
+          <span class="dg-placar__rotulo">Entrada Previsível de novos revendedores</span>
+          <strong class="dg-placar__nota"><span data-r="nota-entrada"></span><small>/10</small></strong>
           <div class="dg-barra__trilho"><div class="dg-barra__cheio" data-r="barra-entrada"></div></div>
         </div>
-        <div class="dg-barra">
-          <div class="dg-barra__topo"><span>Recompra Escalável de revendedores ativos</span><strong data-r="nota-recompra"></strong></div>
+        <div class="dg-placar__item" data-r="tile-recompra">
+          <span class="dg-placar__rotulo">Recompra Escalável de revendedores ativos</span>
+          <strong class="dg-placar__nota"><span data-r="nota-recompra"></span><small>/10</small></strong>
           <div class="dg-barra__trilho"><div class="dg-barra__cheio" data-r="barra-recompra"></div></div>
         </div>
       </div>
 
-      <h3 class="dg-secao">Onde está o vazamento</h3>
-      <p data-r="vazamento"></p>
+      <div class="dg-vazamento">
+        <p class="dg-rotulo">Onde está o vazamento</p>
+        <p data-r="vazamento"></p>
+      </div>
 
-      <h3 class="dg-secao">Suas frentes do trimestre</h3>
+      <p class="dg-rotulo dg-rotulo--secao">Suas frentes do trimestre</p>
       <div class="dg-frentes" data-r="frentes"></div>
 
-      <h3 class="dg-secao">O que travou nas suas respostas</h3>
+      <p class="dg-rotulo dg-rotulo--secao">O que travou nas suas respostas</p>
+      <p class="dg-dica">Toque em cada item para ver o que fazer no 1º tri.</p>
       <div data-r="travou"></div>
 
-      <div class="dg-cartao dg-proximos">
-        <h3 class="dg-secao dg-secao--sem-linha">Antes do Natal, janeiro pronto</h3>
+      <div class="dg-proximos">
+        <p class="dg-proximos__titulo">Antes do Natal, janeiro pronto</p>
         <ul>
           <li>Os 6 números de 2026 levantados por alguém do time</li>
           <li>Dono da meta de novas e dono da recompra definidos</li>
           <li>Campanha de janeiro pronta para entrar no ar na segunda, 04/01</li>
           <li>Data para fevereiro ficar pronto: até 12/01</li>
         </ul>
+        <p class="dg-fechamento">Leve as frentes para a aba 5 da planilha do Planejamento do 1º Trimestre e coloque um nome e um prazo em cada uma.</p>
       </div>
-
-      <p class="dg-fechamento">Leve as frentes para a aba 5 da planilha do Planejamento do 1º Trimestre e coloque um nome e um prazo em cada uma.</p>
 
       <div class="dg-acoes dg-acoes--fim">
         <button type="button" class="dg-botao dg-botao--primario" id="dg-imprimir">Imprimir meu diagnóstico</button>
@@ -145,7 +146,6 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
   } from '../scripts/diagnostico-trimestre.js';
 
   const CHAVE = 'diagnostico-tri1-2027';
-  const RECADO_PERGUNTAS = 'Responda todas as perguntas para seguir.';
 
   type Estado = { tela: number; nome: string; marca: string; respostas: Record<string, string> };
 
@@ -191,25 +191,39 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
     if (alvo) alvo.textContent = valor;
   }
 
-  function listaDeGargalos(numeros: number[]) {
-    const ol = el('ul', 'dg-gargalos');
+  function listaDeGargalos(numeros: number[], tipo: 'gargalo' | 'atencao') {
+    const grade = el('div', `dg-itens dg-itens--${tipo}`);
     numeros.forEach((n) => {
       const p = PERGUNTAS.find((q) => q.n === n)!;
-      const li = el('li');
-      li.append(el('strong', '', p.gargalo), el('span', '', p.acao));
-      ol.append(li);
+      const item = el('details', 'dg-item');
+      const resumo = el('summary');
+      resumo.append(el('span', 'dg-item__num', String(n)), el('span', 'dg-item__nome', p.gargalo));
+      item.append(resumo, el('p', 'dg-item__acao', p.acao));
+      grade.append(item);
     });
-    return ol;
+    return grade;
   }
+
+  const CORES: Record<string, string> = { travado: 'vermelho', vazamento: 'ambar', acelerar: 'verde' };
+  const corDaNota = (n: number) => (n <= 4 ? 'vermelho' : n <= 6 ? 'ambar' : 'verde');
 
   function montarResultado() {
     const r = calcularDiagnostico(estado.respostas);
     texto('titulo', `${estado.marca}, a nota do seu atacado é ${formatarNota(r.nota)}`);
     texto('apoio', `${estado.nome}, isto é o que suas respostas dizem sobre janeiro, fevereiro e março.`);
+    texto('nota', formatarNota(r.nota));
     texto('faixa-nome', FAIXAS[r.faixa].nome);
     texto('faixa-texto', FAIXAS[r.faixa].texto);
-    texto('nota-entrada', `${r.notaEntrada}/10`);
-    texto('nota-recompra', `${r.notaRecompra}/10`);
+    (document.querySelector('[data-r="hero"]') as HTMLElement).dataset.cor = CORES[r.faixa];
+    const anel = document.querySelector('[data-r="anel"]') as SVGCircleElement;
+    const volta = 2 * Math.PI * 52;
+    anel.style.strokeDasharray = `${volta}`;
+    anel.style.strokeDashoffset = `${volta * (1 - r.nota / 10)}`;
+
+    texto('nota-entrada', String(r.notaEntrada));
+    texto('nota-recompra', String(r.notaRecompra));
+    (document.querySelector('[data-r="tile-entrada"]') as HTMLElement).dataset.cor = corDaNota(r.notaEntrada);
+    (document.querySelector('[data-r="tile-recompra"]') as HTMLElement).dataset.cor = corDaNota(r.notaRecompra);
     (document.querySelector('[data-r="barra-entrada"]') as HTMLElement).style.width = `${r.notaEntrada * 10}%`;
     (document.querySelector('[data-r="barra-recompra"]') as HTMLElement).style.width = `${r.notaRecompra * 10}%`;
     texto('vazamento', VAZAMENTOS[r.vazamento]);
@@ -217,15 +231,17 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
     const frentes = document.querySelector('[data-r="frentes"]')!;
     frentes.replaceChildren();
     const cartaoFrente = (n: number, bloco: 'entrada' | 'recompra') => {
-      const c = el('div', 'dg-cartao dg-frente');
-      c.append(el('p', 'dg-frente__nome', `Frente ${n} · ${FRENTES[bloco].nome}`), el('p', 'dg-frente__numero', `Número que ela move: ${FRENTES[bloco].numero}`));
+      const c = el('div', 'dg-frente');
+      const corpo = el('div');
+      corpo.append(el('p', 'dg-frente__nome', `Frente ${n} · ${FRENTES[bloco].nome}`), el('p', 'dg-frente__numero', `Número que ela move: ${FRENTES[bloco].numero}`));
+      c.append(el('span', 'dg-frente__big', String(n)), corpo);
       return c;
     };
     frentes.append(cartaoFrente(1, r.frente1));
     if (r.frente2) {
       frentes.append(cartaoFrente(2, r.frente2));
     } else {
-      const c = el('div', 'dg-cartao dg-frente dg-frente--so');
+      const c = el('div', 'dg-frente dg-frente--so');
       const p = el('p');
       p.append(el('strong', '', 'Uma frente só.'), document.createTextNode(' O outro lado da sua Equação está de pé. Mantenha a rotina dele e ponha a energia do trimestre na Frente 1.'));
       c.append(p);
@@ -234,10 +250,10 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
 
     const travou = document.querySelector('[data-r="travou"]')!;
     travou.replaceChildren();
-    if (r.gargalos.length) travou.append(listaDeGargalos(r.gargalos));
+    if (r.gargalos.length) travou.append(listaDeGargalos(r.gargalos, 'gargalo'));
     if (r.atencao.length) {
       const bloco = el('div', 'dg-atencao');
-      bloco.append(el('h4', '', 'Pontos de atenção'), listaDeGargalos(r.atencao));
+      bloco.append(el('p', 'dg-atencao__titulo', 'Pontos de atenção'), listaDeGargalos(r.atencao, 'atencao'));
       travou.append(bloco);
     }
     if (!r.gargalos.length && !r.atencao.length) {
@@ -255,21 +271,35 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
     window.scrollTo({ top: 0 });
   }
 
+  function progresso() {
+    const feitas = PERGUNTAS.filter((p) => estado.respostas[p.n]).length;
+    document.querySelectorAll<HTMLElement>('[data-progresso]').forEach((b) => { b.style.width = `${feitas * 10}%`; });
+    document.querySelectorAll<HTMLElement>('[data-conta]').forEach((c) => { c.textContent = `${feitas} de 10`; });
+  }
+
   function podeIr(destino: number) {
-    if (destino === 2) {
-      if (!estado.nome.trim() || !estado.marca.trim()) { recado(1, 'Preencha seu nome e o nome da sua marca.'); return false; }
-    }
-    if (destino === 3 && !respondidas(estado.respostas, 'entrada')) { recado(2, RECADO_PERGUNTAS); return false; }
-    if (destino === 4 && !respondidas(estado.respostas, 'recompra')) { recado(3, RECADO_PERGUNTAS); return false; }
+    if (destino === 2 && (!estado.nome.trim() || !estado.marca.trim())) { recado(1, 'Preencha seu nome e o nome da sua marca.'); return false; }
+    if (destino === 3 && !respondidas(estado.respostas, 'entrada')) { recado(2, 'Responda as 5 perguntas para seguir.'); return false; }
+    if (destino === 4 && !respondidas(estado.respostas, 'recompra')) { recado(3, 'Responda as 5 perguntas para seguir.'); return false; }
     return true;
   }
 
   nome.addEventListener('input', () => { estado.nome = nome.value; salvar(); });
   marca.addEventListener('input', () => { estado.marca = marca.value; salvar(); });
+
+  // Ao escolher, desce sozinho para a próxima pergunta da tela (ou para o botão).
   document.querySelectorAll<HTMLInputElement>('.dg-opcao input').forEach((input) => {
     input.addEventListener('change', () => {
       estado.respostas[input.name.slice(1)] = input.value;
       salvar();
+      progresso();
+      const atual = input.closest('.dg-pergunta')!;
+      const tela = input.closest('.dg-tela')!;
+      recado(Number((tela as HTMLElement).dataset.tela), '');
+      const proxima = [...tela.querySelectorAll('.dg-pergunta')].slice([...tela.querySelectorAll('.dg-pergunta')].indexOf(atual) + 1)
+        .find((f) => !f.querySelector('input:checked'));
+      const alvo = proxima || tela.querySelector('.dg-acoes');
+      setTimeout(() => alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
     });
   });
 
@@ -282,14 +312,20 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
     });
   });
 
-  document.getElementById('dg-imprimir')!.addEventListener('click', () => window.print());
+  document.querySelectorAll<HTMLButtonElement>('[data-voltar]').forEach((botao) => {
+    botao.addEventListener('click', () => mostrar(estado.tela - 1));
+  });
+
+  document.getElementById('dg-imprimir')!.addEventListener('click', () => { document.querySelectorAll('.dg-item').forEach((d) => d.setAttribute('open', '')); window.print(); });
   document.getElementById('dg-refazer')!.addEventListener('click', () => {
     estado = { tela: 1, nome: '', marca: '', respostas: {} };
     preencherFormulario();
+    progresso();
     mostrar(1);
   });
 
   preencherFormulario();
+  progresso();
   // Volta para onde a pessoa parou, desde que as telas anteriores estejam completas.
   let inicio = 1;
   for (const t of [2, 3, 4]) {
@@ -383,6 +419,112 @@ const recompra = PERGUNTAS.filter((p) => p.bloco === 'recompra');
 
   .dg-proximos ul { margin: 0.7rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
   .dg-fechamento { margin-top: 1.4rem; font-weight: 700; }
+
+  /* ---- Quiz ---- */
+  .dg-progresso { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.9rem; margin: -1rem 0 1.4rem; padding: 1rem 0; background: var(--dg-fundo); }
+  .dg-voltar { font: inherit; font-size: 1.1rem; background: var(--dg-superficie); color: var(--dg-texto); border: 1px solid var(--dg-traco); border-radius: 50%; width: 2.4rem; height: 2.4rem; cursor: pointer; flex-shrink: 0; }
+  .dg-progresso__trilho { flex: 1; height: 0.45rem; background: var(--dg-superficie-alta); border-radius: 99px; overflow: hidden; }
+  .dg-progresso__cheio { height: 100%; width: 0; background: var(--dg-destaque); border-radius: 99px; transition: width 0.4s ease; }
+  .dg-progresso__conta { font-size: 0.8rem; color: var(--dg-fraco); font-feature-settings: 'tnum'; white-space: nowrap; }
+  .dg-quiz__sub { color: var(--dg-fraco); font-size: 0.9rem; margin-top: 0.3rem; }
+  .dg-quiz .dg-pergunta { padding: 1.4rem 1.2rem; margin-top: 1.2rem; }
+  .dg-quiz .dg-pergunta legend { font-size: clamp(1.1rem, 3.6vw, 1.3rem); line-height: 1.3; }
+  .dg-quiz .dg-pergunta:has(input:checked) .dg-num { background: var(--dg-destaque); color: var(--dg-fundo); }
+  .dg-quiz .dg-nota-pergunta { font-size: 0.9rem; padding-top: 0.8rem; }
+  .dg-quiz .dg-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; padding-top: 1.1rem; }
+  .dg-quiz .dg-opcao { position: relative; justify-content: center; text-align: center; padding: 1rem 0.9rem; font-size: 0.98rem; font-weight: 700; border-radius: var(--dg-raio); transition: transform 0.12s, border-color 0.12s, background 0.12s; }
+  .dg-quiz .dg-opcao:hover { border-color: var(--dg-destaque); transform: translateY(-1px); }
+  .dg-quiz .dg-opcao input { position: absolute; opacity: 0; pointer-events: none; }
+  .dg-quiz .dg-opcao:has(input:checked) { background: var(--dg-texto); color: var(--dg-fundo); border-color: var(--dg-texto); }
+  .dg-quiz .dg-opcao:has(input:focus-visible) { outline: 2px solid var(--dg-destaque); outline-offset: 2px; }
+  @keyframes dg-entra { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+  /* ---- Resultado visual ---- */
+  .dg-resultado { --vermelho: #e5654b; --ambar: #e0b34c; --verde: #5dc986; }
+  [data-cor='vermelho'] { --cor: var(--vermelho); }
+  [data-cor='ambar'] { --cor: var(--ambar); }
+  [data-cor='verde'] { --cor: var(--verde); }
+
+  .dg-hero {
+    text-align: center; padding: 2rem 1.2rem 2.2rem; border-radius: 1.25rem;
+    background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cor) 22%, transparent), transparent 70%), var(--dg-superficie);
+    border: 1px solid color-mix(in srgb, var(--cor) 35%, var(--dg-traco));
+  }
+  .dg-anel { position: relative; width: min(13rem, 60vw); margin: 1.4rem auto 0; }
+  .dg-anel svg { width: 100%; display: block; transform: rotate(-90deg); }
+  .dg-anel circle { fill: none; stroke-width: 10; }
+  .dg-anel__fundo { stroke: var(--dg-superficie-alta); }
+  .dg-anel__cheio { stroke: var(--cor); stroke-linecap: round; transition: stroke-dashoffset 1.2s ease-out; }
+  .dg-anel__centro { position: absolute; inset: 0; display: grid; place-content: center; }
+  .dg-anel__centro strong { font-size: clamp(3.2rem, 14vw, 4.4rem); line-height: 1; font-weight: 700; font-feature-settings: 'tnum'; }
+  .dg-anel__centro span { color: var(--dg-fraco); font-size: 0.85rem; margin-top: 0.3rem; }
+  .dg-selo {
+    display: inline-block; margin-top: 1.2rem; padding: 0.45rem 1rem; border-radius: 99px;
+    background: var(--cor); color: #1e1e1e; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .dg-hero__titulo { font-size: clamp(1.35rem, 4.5vw, 1.8rem); font-weight: 700; line-height: 1.2; margin-top: 1rem; }
+  .dg-hero__apoio { color: var(--dg-fraco); font-size: 0.92rem; margin-top: 0.4rem; }
+  .dg-hero__faixa { max-width: 32rem; margin: 1rem auto 0; font-size: 0.98rem; }
+
+  .dg-placar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.9rem; }
+  .dg-placar__item { background: var(--dg-superficie); border-radius: var(--dg-raio); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .dg-placar__rotulo { font-size: 0.8rem; color: var(--dg-fraco); line-height: 1.35; min-height: 2.2em; }
+  .dg-placar__nota { font-size: 2.6rem; line-height: 1; color: var(--cor); font-feature-settings: 'tnum'; }
+  .dg-placar__nota small { font-size: 1rem; color: var(--dg-fraco); margin-left: 0.15rem; }
+  .dg-placar .dg-barra__trilho { margin-top: 0.2rem; }
+  .dg-placar .dg-barra__cheio { background: var(--cor); transition: width 1.2s ease-out; }
+
+  .dg-rotulo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dg-destaque); }
+  .dg-rotulo--secao { margin-top: 2.2rem; margin-bottom: 0.8rem; }
+  .dg-vazamento {
+    margin-top: 0.9rem; padding: 1.2rem; border-radius: var(--dg-raio);
+    background: color-mix(in srgb, var(--vermelho) 12%, var(--dg-superficie)); border: 1px solid color-mix(in srgb, var(--vermelho) 40%, transparent);
+  }
+  .dg-vazamento .dg-rotulo { color: var(--vermelho); }
+  .dg-vazamento p:last-child { margin-top: 0.5rem; font-size: 1rem; }
+
+  .dg-frente { display: flex; align-items: center; gap: 1rem; background: var(--dg-texto); color: var(--dg-fundo); border-radius: var(--dg-raio); padding: 1.1rem 1.2rem; }
+  .dg-frente + .dg-frente { background: var(--dg-superficie); color: var(--dg-texto); border: 1px solid var(--dg-traco); }
+  .dg-frente__big { font-size: 3rem; font-weight: 700; line-height: 1; opacity: 0.9; font-feature-settings: 'tnum'; }
+  .dg-frente__nome { font-weight: 700; font-size: 1.15rem; }
+  .dg-frente__numero { color: inherit; opacity: 0.7; font-size: 0.88rem; margin-top: 0.2rem; }
+  .dg-frente--so { background: transparent !important; border: 1px dashed var(--dg-traco); color: var(--dg-fraco) !important; font-size: 0.9rem; }
+  .dg-frente--so strong { color: var(--dg-texto); }
+
+  .dg-dica { color: var(--dg-fraco); font-size: 0.82rem; margin: -0.4rem 0 0.8rem; }
+  .dg-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; }
+  .dg-item { background: var(--dg-superficie); border-radius: var(--dg-raio); border: 1px solid var(--dg-traco); }
+  .dg-itens--gargalo .dg-item { border-color: color-mix(in srgb, var(--vermelho) 45%, transparent); }
+  .dg-itens--atencao .dg-item { border-color: color-mix(in srgb, var(--ambar) 35%, transparent); }
+  .dg-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem 0.9rem; font-weight: 700; font-size: 0.92rem; line-height: 1.3; }
+  .dg-item summary::-webkit-details-marker { display: none; }
+  .dg-item summary::after { content: '+'; margin-left: auto; color: var(--dg-fraco); font-size: 1.2rem; }
+  .dg-item[open] summary::after { content: '−'; }
+  .dg-item__num { flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; color: #1e1e1e; }
+  .dg-itens--gargalo .dg-item__num { background: var(--vermelho); }
+  .dg-itens--atencao .dg-item__num { background: var(--ambar); }
+  .dg-item__acao { padding: 0 0.9rem 0.9rem 3.3rem; color: var(--dg-fraco); font-size: 0.88rem; }
+  .dg-atencao { margin-top: 1.2rem; }
+  .dg-atencao__titulo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ambar); margin-bottom: 0.6rem; }
+
+  .dg-proximos { margin-top: 2.4rem; background: var(--dg-superficie); border-radius: 1.25rem; padding: 1.4rem 1.3rem; }
+  .dg-proximos__titulo { font-size: 1.25rem; font-weight: 700; }
+  .dg-proximos ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+  .dg-proximos li { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.95rem; }
+  .dg-proximos li::before { content: ''; flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; border: 2px solid var(--dg-destaque); border-radius: 0.3rem; }
+  .dg-proximos .dg-fechamento { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--dg-traco); font-size: 0.92rem; }
+
+  @media (max-width: 520px) {
+    .dg-placar__nota { font-size: 2.2rem; }
+    .dg-itens { grid-template-columns: 1fr; }
+    .dg-quiz .dg-opcoes { grid-template-columns: 1fr; gap: 0.5rem; }
+    .dg-quiz .dg-opcao { padding: 0.85rem; }
+  }
+  @media print {
+    .dg-item .dg-item__acao { display: block; }
+    .dg-dica { display: none; }
+    .dg-frente { border: 1px solid #ccc; }
+  }
 
   @media (max-width: 520px) {
     .dg { padding-top: 2rem; }
