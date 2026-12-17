@@ -25,15 +25,19 @@ function somaOuNull(valores) {
 
 // Totais: leads e MQLs dos blocos do tipo lead + "sem funil" (nada do tipo
 // Manual); compras do bloco de venda na Greenn, ou null sem esse bloco.
-export function montarTotais({ investidoGeral, blocos = [], semFunil }) {
+// `reunioesCriadas` (issue S16-01): total de reuniões criadas no período, ou
+// null quando a leitura falhou; ausente, os totais não ganham o campo.
+export function montarTotais({ investidoGeral, blocos = [], semFunil, reunioesCriadas }) {
   const deLead = blocos.filter((b) => b.tipo === 'lead_mql');
   const venda = blocos.find((b) => b.tipo === 'venda_greenn');
-  return {
+  const totais = {
     investido_geral: investidoGeral,
     novos_leads: somaOuNull([...deLead.map((b) => b.metricas.novos_leads), semFunil.novos_leads]),
     mqls: somaOuNull([...deLead.map((b) => b.metricas.mqls), semFunil.mqls]),
     compras_realizadas: venda ? venda.metricas.compras_realizadas : null,
   };
+  if (reunioesCriadas !== undefined) totais.reunioes_criadas = reunioesCriadas;
+  return totais;
 }
 
 // `blocos` já na ordem do cadastro (não são reordenados aqui); `avisos` = os
@@ -47,6 +51,7 @@ export function montarResposta({
   crmLido,
   ultimoEventoGreennUnix = null,
   avisos = [],
+  reunioesCriadas,
 }) {
   const ultimoGreenn = ultimoEventoGreennUnix == null ? null : Number(ultimoEventoGreennUnix);
   return {
@@ -55,7 +60,7 @@ export function montarResposta({
     investido_geral: investimento.investido_geral,
     blocos,
     sem_funil: semFunil,
-    totais: montarTotais({ investidoGeral: investimento.investido_geral, blocos, semFunil }),
+    totais: montarTotais({ investidoGeral: investimento.investido_geral, blocos, semFunil, reunioesCriadas }),
     frescor: {
       investimento_atualizado_em: investimento.investimento_atualizado_em,
       crm_lido: !!crmLido,
