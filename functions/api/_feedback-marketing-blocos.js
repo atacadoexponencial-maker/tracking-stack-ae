@@ -36,15 +36,23 @@ function baseDoBloco(funil, investimento) {
 
 // Issue 259. `cards` = novos leads atribuídos ao bloco; null quando o CRM não
 // pôde ser lido — leads, MQLs e CPL vêm null, nunca 0.
-export function montarBlocoLead({ funil, investimento, cards }) {
+// `reunioes` (issue S16-01, só o /api/feedback-marketing passa): reuniões
+// criadas do bloco, ou null quando a leitura falhou. Ausente (undefined), o
+// bloco não ganha os campos de reunião (metas e Visão geral).
+export function montarBlocoLead({ funil, investimento, cards, reunioes }) {
   const novosLeads = Array.isArray(cards) ? cards.length : null;
   const custo = calcularCusto(investimento.investido, novosLeads);
+  const metricas = {
+    novos_leads: novosLeads,
+    mqls: Array.isArray(cards) ? contarMqls(cards) : null,
+  };
+  if (reunioes !== undefined) {
+    metricas.reunioes_criadas = reunioes;
+    metricas.custo_por_reuniao = calcularCusto(investimento.investido, reunioes);
+  }
   return {
     ...baseDoBloco(funil, investimento),
-    metricas: {
-      novos_leads: novosLeads,
-      mqls: Array.isArray(cards) ? contarMqls(cards) : null,
-    },
+    metricas,
     custo_tipo: 'CPL',
     custo_por_resultado: custo,
     // CPL 0 é custo zero de verdade (lead orgânico) — marcado para não ser lido

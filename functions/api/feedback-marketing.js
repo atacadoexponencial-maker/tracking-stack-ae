@@ -15,7 +15,9 @@
 //   - blocos por tipo e "sem funil" (259, 260, 263, 264) —
 //     _feedback-marketing-blocos.js;
 //   - resposta final: ordem, totais, frescor e avisos (265) —
-//     _feedback-marketing-resposta.js.
+//     _feedback-marketing-resposta.js;
+//   - reuniões criadas e custo por reunião (S16-01) —
+//     _feedback-marketing-reunioes.js.
 //
 // Autenticação (issue 253): chave própria `FEEDBACK_MARKETING_KEY` no
 // cabeçalho `Authorization: Bearer <chave>` — ver _feedback-marketing-auth.js.
@@ -62,6 +64,7 @@ import {
   lerSessoesCheckout,
   contarPorOrigem,
 } from './_feedback-marketing-greenn.js';
+import { lerReunioesDoPeriodo, distribuirReunioes } from './_feedback-marketing-reunioes.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -85,7 +88,7 @@ export async function onRequest(context) {
   const { periodo } = resolucao;
 
   try {
-    return json(await montarFeedback(env, periodo, resolucao.avisos));
+    return json(await montarFeedback(env, periodo, resolucao.avisos, { contarReunioes: true }));
   } catch (e) {
     // Sem números parciais: o detalhe fica só no log.
     console.error('feedback-marketing — falha inesperada:', e && e.message ? e.message : e);
@@ -102,14 +105,16 @@ export async function onRequest(context) {
 // `contarSql` (só a Visão geral da reunião pede, série S4): cada bloco de lead
 // ganha `sqls`, quantos cards do bloco têm o campo "🏆 SQL" preenchido.
 // `contarFaixas` (idem): `faixas` { abaixo, acima, nao_informado } pelo faturamento.
-export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql = false, contarSql = false, contarFaixas = false } = {}) {
+// `contarReunioes` (só este endpoint liga, issue S16-01): reuniões criadas e
+// custo por reunião em cada bloco de lead, em "sem funil" e nos totais.
+export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql = false, contarSql = false, contarFaixas = false, contarReunioes = false } = {}) {
   const limites = limitesDoPeriodoUnix(periodo);
   // Só leitura. `ad_spend.date` já é dia de Brasília: o recorte é direto por
   // intervalo de data, pelo índice (platform, date), agregado por campanha.
   // Sem HAVING: o investido geral precisa ver também campanha com soma ≤ 0.
   // As duas chamadas ao CRM saem junto com as leituras do D1: só GET, e nunca
   // lançam (CRM fora do ar vira aviso, não erro).
-  const [gastosRes, overridesRes, ativosRes, vendaRes, funisConhecidos, sync, crm, opcoesCrm, greenn] = await Promise.all([
+  const [gastosRes, overridesRes, ativosRes, vendaRes, funisConhecidos, sync, crm, opcoesCrm, greenn, leituraReunioes] = await Promise.all([
     env.DB.prepare(`
       SELECT campaign_id, MAX(campaign_name) AS campaign_name, SUM(spend_cents) AS spend_cents
       FROM ad_spend
@@ -135,6 +140,8 @@ export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql 
     lerCardsCriadosNoPeriodo(env, limites),
     lerOpcoesFunilCrm(env),
     lerVendasGreennDoPeriodo(env.DB, limites),
+    // Nunca lança: falha vira aviso e números null.
+    contarReunioes ? lerReunioesDoPeriodo(env.DB, limites) : null,
   ]);
 
   const gastos = gastosRes.results || [];
@@ -165,13 +172,17 @@ export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql 
   const sessoesCheckout = await lerSessoesCheckout(env.DB, vendas.compras.map((c) => c.trk));
   const comprasPorOrigem = contarPorOrigem(vendas.compras, sessoesCheckout);
 
+  const reunioes = leituraReunioes
+    ? distribuirReunioes(funisDoPeriodo, leituraReunioes.ok ? leituraReunioes.reunioes : null)
+    : null;
+
   const haVendaAtiva = funisAtivos.some((f) => f.tipo === 'venda_greenn');
   const blocos = funisDoPeriodo.map((f) => {
     const inv = investimento.blocos.get(f.id);
     let bloco;
     if (f.tipo === 'lead_mql') {
       const cards = leads ? leads.blocos.get(f.id) : null;
-      bloco = montarBlocoLead({ funil: f, investimento: inv, cards });
+      bloco = montarBlocoLead({ funil: f, investimento: inv, cards, reunioes: reunioes ? reunioes.porFunil.get(f.id) : undefined });
       if (emailsMql && cards) {
         const emailDe = (c) => String(lerCampo(c, { id: CU_FIELD.email }) || '').trim().toLowerCase();
         bloco.emails_mql = cards.filter(ehMql).map(emailDe);
@@ -201,7 +212,11 @@ export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql 
     agoraUnix: Math.floor(Date.now() / 1000),
     investimento,
     blocos,
-    semFunil: montarSemFunil({ investimento: investimento.sem_funil, leads: leads ? leads.sem_funil : null }),
+    semFunil: {
+      ...montarSemFunil({ investimento: investimento.sem_funil, leads: leads ? leads.sem_funil : null }),
+      ...(reunioes ? { reunioes_criadas: reunioes.semFunil } : {}),
+    },
+    reunioesCriadas: reunioes ? reunioes.total : undefined,
     crmLido: crm.ok,
     ultimoEventoGreennUnix: greenn.ultimoEventoUnix,
     avisos: [
@@ -209,6 +224,7 @@ export async function montarFeedback(env, periodo, avisosDoPeriodo, { emailsMql 
       ...reconhecimento.avisos,
       ...investimento.avisos,
       ...(crm.ok ? [] : [crm.aviso]),
+      ...(leituraReunioes && !leituraReunioes.ok ? [leituraReunioes.aviso] : []),
       ...avisosOpcoesInexistentes(funisAtivos, opcoesCrm.ok ? opcoesCrm.opcoes : null),
       ...avisosGreenn({ ilegiveis: vendas.ilegiveis, ultimoEventoUnix: greenn.ultimoEventoUnix, limites }),
       ...avisoVendasSemFunilDeVenda(funisMostrados, vendas.compras.length),
