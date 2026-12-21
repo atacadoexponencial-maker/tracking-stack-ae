@@ -18,7 +18,7 @@ const MAX_PAGINAS = 20;
 export const contaMeta = (env) => String((env && env.META_ADS_ACCOUNT_ID) || CONTA_PADRAO).replace(/^act_/, '');
 // O token do Argo (o mesmo que pausa anúncios na VPS) vem primeiro: o de anúncios
 // do sync ficou sem uso desde que o sync passou pelo Windsor.
-const tokenMeta = (env) => (env && (env.ARGO_META_TOKEN || env.META_ADS_ACCESS_TOKEN || env.META_ACCESS_TOKEN)) || '';
+export const tokenMeta = (env) => (env && (env.ARGO_META_TOKEN || env.META_ADS_ACCESS_TOKEN || env.META_ACCESS_TOKEN)) || '';
 
 async function lerPaginas(url, fetchImpl) {
   const linhas = [];

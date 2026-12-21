@@ -23,6 +23,8 @@
 // Alerta com throttle (1/h por tipo) do tracker — o mesmo canal dos alertas de
 // Meta CAPI e ClickUp. Reusado em vez de duplicado.
 import { sendThrottledAlert } from '../../tracker.js';
+// Mesma conta e mesmo token que o Argo já usa para ler os anúncios.
+import { contaMeta, tokenMeta } from '../_argo-meta.js';
 
 // Janela a partir da qual "0 linhas" não é um dia parado, é a conexão caída.
 // A conta veicula todo dia; uma semana inteira sem gasto não existe.
@@ -41,11 +43,12 @@ export async function onRequestPost(context) {
     return json({ error: 'Unauthorized' }, 401);
   }
 
-  // Fonte preferida: Windsor (a conta CA_AtacadoExponencial está conectada lá;
-  // dispensa token do Business Manager). Fallback: Meta Marketing API direta.
-  const adsToken = env.META_ADS_ACCESS_TOKEN || env.META_ACCESS_TOKEN;
-  const viaWindsor = !!(env.WINDSOR_API_KEY && env.WINDSOR_META_ACCOUNT);
-  if (!viaWindsor && (!adsToken || !env.META_ADS_ACCOUNT_ID)) {
+  // Fonte preferida: Meta Marketing API direta, com o token de usuário do
+  // sistema do Argo (não expira nem cai com troca de senha). O Windsor fica de
+  // reserva: em 20/12/2026 a conexão do Facebook lá caiu e o investimento parou.
+  const adsToken = tokenMeta(env);
+  const temWindsor = !!(env.WINDSOR_API_KEY && env.WINDSOR_META_ACCOUNT);
+  if (!temWindsor && !adsToken) {
     return json({
       ok: true,
       skipped: true,
@@ -65,18 +68,30 @@ export async function onRequestPost(context) {
 
   try {
     let rows;
-    if (viaWindsor) {
-      rows = await fetchWindsorRows(env, dateFrom, dateTo);
+    let viaWindsor = !adsToken;
+    if (adsToken) {
+      try {
+        const url = `https://graph.facebook.com/v22.0/act_${contaMeta(env)}/insights` +
+          `?fields=campaign_id,campaign_name,spend,impressions,clicks,actions,account_currency,date_start` +
+          `&time_range=${encodeURIComponent(JSON.stringify({ since: dateFrom, until: dateTo }))}` +
+          `&level=campaign` +
+          `&time_increment=1` +
+          `&limit=500` +
+          `&access_token=${adsToken}`;
+        rows = (await fetchAllPages(url)).map((r) => ({ ...r, initiate_checkouts: acaoDoPixel(r.actions, ACAO_INICIO_CHECKOUT) }));
+      } catch (err) {
+        // A mensagem do Meta pode repetir o token: nunca vai para o sync_log.
+        const erroMeta = String(err.message || err).split(adsToken).join('***');
+        if (!temWindsor) throw new Error(erroMeta);
+        viaWindsor = true;
+        try {
+          rows = await fetchWindsorRows(env, dateFrom, dateTo);
+        } catch (errW) {
+          throw new Error(`${erroMeta} | reserva: ${errW.message || errW}`);
+        }
+      }
     } else {
-      const accountId = String(env.META_ADS_ACCOUNT_ID).replace(/^act_/, '');
-      const url = `https://graph.facebook.com/v22.0/act_${accountId}/insights` +
-        `?fields=campaign_id,campaign_name,spend,impressions,clicks,actions,account_currency,date_start` +
-        `&time_range=${encodeURIComponent(JSON.stringify({ since: dateFrom, until: dateTo }))}` +
-        `&level=campaign` +
-        `&time_increment=1` +
-        `&limit=500` +
-        `&access_token=${adsToken}`;
-      rows = (await fetchAllPages(url)).map((r) => ({ ...r, initiate_checkouts: acaoDoPixel(r.actions, ACAO_INICIO_CHECKOUT) }));
+      rows = await fetchWindsorRows(env, dateFrom, dateTo);
     }
     // 0 linhas numa janela de uma semana ou mais NÃO é sucesso (incidente de
     // 2026-07-24→08-10: a conexão OAuth do Meta no Windsor caiu sozinha, a API
@@ -94,7 +109,7 @@ export async function onRequestPost(context) {
     errorMessage = err.message || String(err);
     if (/0 linhas/.test(errorMessage)) {
       await sendThrottledAlert('meta_ads_sync_vazio',
-        `⚠️ Sync Meta Ads (${dateFrom} → ${dateTo}): ${errorMessage} Reconecte o Meta no Windsor e rode o backfill.`,
+        `⚠️ Sync Meta Ads (${dateFrom} → ${dateTo}): ${errorMessage} Confira o token do Meta (ARGO_META_TOKEN) e rode o backfill.`,
         env);
     }
   }
