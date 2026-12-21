@@ -16,11 +16,14 @@ export const CATALOGO = [
   { nome: 'META_PIXEL_ID_2', integracao: 'Meta (conversões)', obrigatoria: true, formato: 'numerico', teste: 'meta' },
   { nome: 'META_ACCESS_TOKEN_2', integracao: 'Meta (conversões)', obrigatoria: true, teste: 'meta' },
   { nome: 'META_TEST_EVENT_CODE', integracao: 'Meta (conversões)', obrigatoria: false },
-  { nome: 'META_ADS_ACCESS_TOKEN', integracao: 'Meta (investimento)', obrigatoria: true },
+  // Desde 21/12/2026 o investimento vem direto do Meta com o token de usuário do
+  // sistema do Argo; o Windsor ficou só de reserva (sync/meta-ads.js).
+  { nome: 'ARGO_META_TOKEN', integracao: 'Meta (investimento e Argo)', obrigatoria: true },
+  { nome: 'META_ADS_ACCESS_TOKEN', integracao: 'Meta (investimento, legado)', obrigatoria: false },
   { nome: 'META_ACCESS_TOKEN', integracao: 'Meta (investimento, legado)', obrigatoria: false },
   { nome: 'META_ADS_ACCOUNT_ID', integracao: 'Meta (investimento)', obrigatoria: false },
-  { nome: 'WINDSOR_API_KEY', integracao: 'Windsor (investimento)', obrigatoria: true },
-  { nome: 'WINDSOR_META_ACCOUNT', integracao: 'Windsor (investimento)', obrigatoria: true },
+  { nome: 'WINDSOR_API_KEY', integracao: 'Windsor (reserva do investimento)', obrigatoria: false },
+  { nome: 'WINDSOR_META_ACCOUNT', integracao: 'Windsor (reserva do investimento)', obrigatoria: false },
   { nome: 'GA4_MEASUREMENT_ID', integracao: 'GA4', obrigatoria: true, formato: 'ga4' },
   { nome: 'GA4_API_SECRET', integracao: 'GA4', obrigatoria: true },
   { nome: 'CLICKUP_API_TOKEN', integracao: 'ClickUp', obrigatoria: true, teste: 'clickup' },
