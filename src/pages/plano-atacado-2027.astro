@@ -5,13 +5,12 @@
 // Layout: o mesmo da /imersao-planejamento-atacado, seção por seção (pedido da
 // usuária). A página da Imersão continua no ar; esta é uma página nova.
 //
-// Ainda em aberto (aparecem na página como marcador amarelo, ver .ipa-pendente):
-// horário, lote, regra de reembolso, oferta da Mentoria no fim e o link do
-// checkout (vai ser criado na Zouti). Definido em 22/12: preço R$ 19,90, sem
-// preço "de" riscado; sem gravação (só ao vivo). Enquanto houver marcador, a
-// página fica fora do Google (noindex). Sem checkout definido, os botões levam à
-// caixa da oferta e o botão da caixa fica desabilitado; quando o link chegar,
-// basta preencher CHECKOUT_URL.
+// Definido em 22/12: 19h, preço único R$ 19,90 (sem lote e sem preço "de"),
+// sem gravação, reembolso igual ao da Imersão, Mentoria apresentada no fim.
+// Falta só o link do checkout (Zouti). Sem ele, os botões levam à caixa da
+// oferta e o botão da caixa mostra "Inscrições abrem em breve", apagado e sem
+// clique; quando o link chegar, basta preencher CHECKOUT_URL. A página segue
+// fora do Google (noindex) até a venda abrir.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VideoTestimonials from '../components/sections/VideoTestimonials.astro';
 import { Image } from 'astro:assets';
@@ -62,7 +61,7 @@ const sinais = [
 // Seção 6: data e formato. "pendente" = marcador amarelo.
 const formato = [
   { rotulo: 'Quarta-feira, 13 de janeiro' },
-  { rotulo: '[HORÁRIO]', pendente: true },
+  { rotulo: '19h' },
   { rotulo: 'Online e ao vivo' },
   { rotulo: '2 horas' },
 ];
@@ -80,9 +79,7 @@ const faqs = [
   },
   {
     q: 'Quanto tempo dura?',
-    a: '2 horas, ao vivo, no dia 13 de janeiro, às ',
-    pendente: '[HORÁRIO]',
-    fim: '.',
+    a: '2 horas, ao vivo, no dia 13 de janeiro, às 19h.',
   },
   {
     q: 'O que preciso levar?',
@@ -98,8 +95,7 @@ const faqs = [
   },
   {
     q: 'Vai ter oferta?',
-    a: '',
-    pendente: '[CONFIRMAR: se o Felipe apresenta a Mentoria no fim]',
+    a: 'Vai. No fim, o Felipe apresenta a Mentoria para quem quiser ajuda na execução do plano. O restante do encontro é conteúdo.',
   },
 ];
 
@@ -292,7 +288,6 @@ const KICKER = 'Workshop ao vivo · 13 de janeiro · 2 horas';
             ))}
           </ul>
           <div class="ipa-oferta__precos">
-            <span class="ipa-oferta__de"><span class="ipa-pendente">[LOTE]</span></span>
             <strong class="ipa-oferta__valor" data-preco>{PRECO}</strong>
           </div>
           <a
@@ -301,14 +296,11 @@ const KICKER = 'Workshop ao vivo · 13 de janeiro · 2 horas';
             aria-disabled={TEM_CHECKOUT ? undefined : 'true'}
             data-sem-checkout={TEM_CHECKOUT ? undefined : ''}
           >
-            <span>Garantir minha vaga</span>
+            <span>{TEM_CHECKOUT ? 'Garantir minha vaga' : 'Inscrições abrem em breve'}</span>
           </a>
-          {!TEM_CHECKOUT && (
-            <p class="ipa-oferta__aviso"><span class="ipa-pendente">[LINK DO CHECKOUT]</span></p>
-          )}
           <p class="ipa-oferta__garantia">
             <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.7v5.9c0 4.9 3.3 8.5 8 10 4.7-1.5 8-5.1 8-10V5.7l-8-3.2Z" /><path d="m8.6 12 2.4 2.4 4.4-4.6" /></svg>
-            <span class="ipa-pendente">[REGRA DE REEMBOLSO]</span>
+            <span>Participou e achou que não valeu? Você pede o reembolso até 2 dias depois do evento.</span>
           </p>
         </div>
       </section>
