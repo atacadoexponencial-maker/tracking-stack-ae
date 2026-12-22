@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Protótipo: construtor de fluxos do Instagram</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+  :root{
+    --font-sans:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --papel:#f3f1ec;--etiqueta:#fbfaf7;--papel-escuro:#ebe8e1;--tinta:#161513;--apagado:#68625a;
+    --fio:#d9d3c9;--carvao:#1e1e1e;--alta:#2f9a5d;--queda:#d24a3f;--info:#2f6db3;--alerta:#b7791f;
+    --ig1:#f58529;--ig2:#dd2a7b;--ig3:#8134af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);color:var(--tinta);background:var(--papel);height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden;font-size:14px}
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--fio);background:var(--etiqueta)}
+  header h1{font-size:16px;font-weight:700}
+  .tag{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--papel-escuro);color:var(--apagado);font-weight:500}
+  .tag.on{background:#e3f3ea;color:#1f6e41}
+  header .sp{flex:1}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--fio);background:var(--etiqueta);padding:7px 14px;color:var(--tinta)}
+  button:hover{border-color:var(--tinta)}
+  button.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  main{display:grid;grid-template-columns:220px 1fr 340px;min-height:0}
+  aside.paleta{border-right:1px solid var(--fio);padding:16px;overflow:auto;background:var(--etiqueta)}
+  aside h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--apagado);margin:14px 0 8px;font-weight:500}
+  aside h2:first-child{margin-top:0}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
+  .item:hover{background:var(--papel);border-color:var(--fio)}
+  .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex:none;color:#fff}
+  .ic.gat{background:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3))}
+  .ic.msg{background:var(--info)}
+  .ic.cond{background:var(--alerta)}
+  .ic.acao{background:var(--alta)}
+  .ic.esp{background:var(--apagado)}
+  #quadro{position:relative;overflow:hidden;background-color:var(--papel);background-image:radial-gradient(var(--fio) 1px,transparent 1px);background-size:22px 22px;cursor:grab}
+  #quadro.arrastando{cursor:grabbing}
+  #mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+  svg#fios{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  svg#fios path{fill:none;stroke:#a89f92;stroke-width:2}
+  svg#fios path.ativo{stroke:var(--tinta);stroke-width:2.5}
+  svg#fios text{font-size:11px;fill:var(--apagado);font-family:var(--font-sans);font-weight:500}
+  .no{position:absolute;width:250px;background:var(--etiqueta);border:1.5px solid var(--fio);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(22,21,19,.06);cursor:pointer;user-select:none;transition:box-shadow .15s,border-color .15s}
+  .no:hover{box-shadow:0 2px 4px rgba(0,0,0,.06),0 12px 28px rgba(22,21,19,.10)}
+  .no.sel{border-color:var(--tinta);box-shadow:0 0 0 3px rgba(22,21,19,.08),0 12px 28px rgba(22,21,19,.10)}
+  .no .topo{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+  .no .topo b{font-size:13px}
+  .no .topo small{display:block;font-size:11px;color:var(--apagado)}
+  .no .corpo{padding:0 14px 12px;font-size:12.5px;color:#3b3833;line-height:1.45}
+  .bolha{background:var(--papel);border-radius:12px 12px 12px 4px;padding:8px 10px;margin-top:4px}
+  .botaozinho{margin-top:6px;border:1px solid var(--fio);border-radius:8px;padding:5px;text-align:center;font-size:12px;color:var(--info);font-weight:500;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .chip{font-size:11px;background:var(--papel-escuro);border-radius:99px;padding:2px 8px}
+  .no .met{display:flex;gap:12px;border-top:1px solid var(--papel-escuro);padding:8px 14px;font-size:11px;color:var(--apagado)}
+  .no .met b{color:var(--tinta);font-size:12px}
+  .porta{position:absolute;right:-7px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #a89f92}
+  .porta.sim{border-color:var(--alta)}.porta.nao{border-color:var(--queda)}
+  .entrada{position:absolute;left:-7px;top:22px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #a89f92}
+  .zoom{position:absolute;left:16px;bottom:16px;display:flex;gap:6px}
+  .zoom button{width:34px;height:34px;padding:0;background:var(--etiqueta)}
+  .dica{position:absolute;right:16px;bottom:16px;font-size:12px;color:var(--apagado);background:var(--etiqueta);border:1px solid var(--fio);padding:6px 10px;border-radius:8px}
+  aside.lado{border-left:1px solid var(--fio);background:var(--etiqueta);overflow:auto;display:flex;flex-direction:column}
+  .abas{display:flex;border-bottom:1px solid var(--fio)}
+  .abas button{flex:1;border:0;border-radius:0;padding:12px;background:none;color:var(--apagado);border-bottom:2px solid transparent}
+  .abas button.on{color:var(--tinta);border-bottom-color:var(--tinta);font-weight:700}
+  .painel{padding:18px;display:none}
+  .painel.on{display:block}
+  label{display:block;font-size:12px;color:var(--apagado);margin:14px 0 6px;font-weight:500}
+  input,textarea,select{width:100%;font:inherit;border:1px solid var(--fio);border-radius:8px;padding:8px 10px;background:#fff;color:var(--tinta)}
+  textarea{min-height:90px;resize:vertical}
+  .nota{font-size:12px;color:var(--alerta);background:#fbf3e4;border-radius:8px;padding:8px 10px;margin-top:12px;line-height:1.4}
+  .cel{margin:6px auto;width:270px;height:540px;border-radius:38px;background:#111;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,.18)}
+  .tela{background:#fff;border-radius:28px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .tela .bar{display:flex;align-items:center;gap:8px;padding:30px 14px 10px;border-bottom:1px solid #eee;font-size:13px;font-weight:700}
+  .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3))}
+  .conversa{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;font-size:13px}
+  .m{max-width:80%;padding:8px 12px;border-radius:18px;line-height:1.35;animation:entra .3s ease}
+  .m.eles{background:#efefef;align-self:flex-start}
+  .m.eu{background:#3797f0;color:#fff;align-self:flex-end}
+  .m .bt{display:block;margin-top:6px;background:#fff;color:#3797f0;border-radius:10px;padding:6px;text-align:center;font-weight:700}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Comentou "GUIA" no reels → recebe o guia no direct</h1>
+  <span class="tag on">Ativo</span>
+  <span class="tag">@felipesantosae</span>
+  <span class="sp"></span>
+  <button id="btTestar">Testar no celular</button>
+  <button class="pri" id="btPublicar">Publicar mudanças</button>
+</header>
+<main>
+  <aside class="paleta">
+    <h2>Quando</h2>
+    <div class="item" data-add="gat:Comentou no post ou reels"><span class="ic gat">💬</span>Comentou no post</div>
+    <div class="item" data-add="gat:Mandou palavra no direct"><span class="ic gat">✉️</span>Palavra no direct</div>
+    <div class="item" data-add="gat:Respondeu um story"><span class="ic gat">◎</span>Respondeu story</div>
+    <div class="item" data-add="gat:Mencionou em story"><span class="ic gat">@</span>Menção em story</div>
+    <h2>Fazer</h2>
+    <div class="item" data-add="msg:Mandar direct"><span class="ic msg">➤</span>Mandar direct</div>
+    <div class="item" data-add="msg:Responder no comentário"><span class="ic msg">↩</span>Responder comentário</div>
+    <div class="item" data-add="msg:Pedir e-mail ou telefone"><span class="ic msg">✎</span>Pedir e-mail</div>
+    <div class="item" data-add="acao:Colocar etiqueta"><span class="ic acao">#</span>Colocar etiqueta</div>
+    <div class="item" data-add="acao:Passar para a equipe"><span class="ic acao">👤</span>Passar para a equipe</div>
+    <h2>Decidir</h2>
+    <div class="item" data-add="cond:Segue o perfil?"><span class="ic cond">?</span>Segue o perfil?</div>
+    <div class="item" data-add="cond:Clicou no botão?"><span class="ic cond">?</span>Clicou no botão?</div>
+    <div class="item" data-add="esp:Esperar"><span class="ic esp">⏱</span>Esperar</div>
+  </aside>
+
+  <section id="quadro">
+    <div id="mundo"><svg id="fios" width="3000" height="2000"></svg></div>
+    <div class="zoom"><button id="zMenos">−</button><button id="zMais">+</button><button id="zFit" style="width:auto;padding:0 12px">Centralizar</button></div>
+    <div class="dica">Arraste os cartões · arraste o fundo para mover</div>
+  </section>
+
+  <aside class="lado">
+    <div class="abas"><button class="on" data-aba="editar">Editar etapa</button><button data-aba="celular">Prévia no celular</button></div>
+    <div class="painel on" id="p-editar"></div>
+    <div class="painel" id="p-celular">
+      <div class="cel"><div class="tela">
+        <div class="bar"><span class="av"></span>felipesantosae</div>
+        <div class="conversa" id="conversa"></div>
+      </div></div>
+      <div style="text-align:center;margin-top:12px"><button id="btRepetir">Rodar de novo</button></div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const nos = [
+  {id:1,tipo:'gat',titulo:'Comentou no reels',sub:'Quando',x:60,y:200,texto:'Palavras: GUIA, quero, eu quero',chips:['GUIA','quero','eu quero'],met:{entraram:1284}},
+  {id:2,tipo:'msg',titulo:'Responder no comentário',sub:'Resposta pública',x:380,y:60,texto:'Te mandei no direct! 💌',variacoes:['Te mandei no direct! 💌','Olha seu direct 👀','Enviado, confere lá!'],met:{enviados:1270}},
+  {id:3,tipo:'msg',titulo:'Mandar direct',sub:'Mensagem',x:380,y:250,texto:'Oi {primeiro_nome}! Que bom que você quer o Guia do Atacado 2027. Antes, me segue aqui pra não perder as próximas dicas 😉',botao:'Já estou seguindo',met:{enviados:1266,cliques:903}},
+  {id:4,tipo:'cond',titulo:'Segue o perfil?',sub:'Decidir',x:720,y:250,texto:'Confere se a pessoa segue @felipesantosae',met:{sim:812,nao:91}},
+  {id:5,tipo:'msg',titulo:'Mandar direct',sub:'Mensagem',x:1040,y:140,texto:'Aqui está o seu guia! Qualquer dúvida é só me chamar.',botao:'Baixar o guia',met:{enviados:812,cliques:640}},
+  {id:6,tipo:'msg',titulo:'Mandar direct',sub:'Mensagem',x:1040,y:400,texto:'Parece que você ainda não me segue. Segue lá e toca no botão de novo 🙏',botao:'Pronto, segui',met:{enviados:91,cliques:47}},
+  {id:7,tipo:'acao',titulo:'Colocar etiqueta',sub:'Ação',x:1360,y:140,texto:'Etiqueta no contato',chips:['guia-2027'],met:{}},
+];
+const fios = [[1,2],[1,3],[3,4],[4,5,'sim'],[4,6,'não'],[6,4],[5,7]];
+const icone = {gat:'💬',msg:'➤',cond:'?',acao:'#',esp:'⏱'};
+let sel = 3, z = .64, px = 20, py = 70;
+const mundo = document.getElementById('mundo'), svg = document.getElementById('fios');
+
+function cartao(n){
+  const el = document.createElement('div');
+  el.className = 'no' + (n.id===sel?' sel':''); el.style.left=n.x+'px'; el.style.top=n.y+'px'; el.dataset.id=n.id;
+  let corpo = '';
+  if(n.tipo==='msg') corpo = `<div class="bolha">${n.texto.replace('{primeiro_nome}','<b>Ana</b>')}</div>` + (n.botao?`<div class="botaozinho">${n.botao}</div>`:'') + (n.variacoes?`<div style="font-size:11px;color:var(--apagado);margin-top:6px">${n.variacoes.length} variações sorteadas</div>`:'');
+  else if(n.chips) corpo = `${n.tipo==='gat'?'Palavras-chave':''}<div class="chips">${n.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`;
+  else corpo = n.texto;
+  const m = n.met, met = Object.keys(m).length ? `<div class="met">${Object.entries(m).map(([k,v])=>`<span><b>${v.toLocaleString('pt-BR')}</b> ${k}</span>`).join('')}</div>` : '';
+  const portas = n.tipo==='cond' ? `<span class="porta sim" style="top:30%"></span><span class="porta nao" style="top:70%"></span>` : `<span class="porta" style="top:22px"></span>`;
+  el.innerHTML = `${n.tipo!=='gat'?'<span class="entrada"></span>':''}<div class="topo"><span class="ic ${n.tipo}">${icone[n.tipo]}</span><div><small>${n.sub}</small><b>${n.titulo}</b></div></div><div class="corpo">${corpo}</div>${met}${portas}`;
+  return el;
+}
+function desenhar(){
+  mundo.querySelectorAll('.no').forEach(e=>e.remove());
+  nos.forEach(n=>mundo.appendChild(cartao(n)));
+  mundo.style.transform = `translate(${px}px,${py}px) scale(${z})`;
+  ligar();
+}
+function ligar(){
+  let h='';
+  fios.forEach(([a,b,rot])=>{
+    const A=nos.find(n=>n.id===a), B=nos.find(n=>n.id===b); if(!A||!B) return;
+    const elA=mundo.querySelector(`.no[data-id="${a}"]`), hA=elA.offsetHeight;
+    let y1 = A.y + (A.tipo==='cond' ? (rot==='não'?hA*.7:hA*.3) : 28), x1=A.x+256, x2=B.x-6, y2=B.y+28;
+    let d;
+    if(x2 < x1){ const by=Math.max(A.y+hA,B.y+200)+40; d=`M${x1} ${y1} C${x1+60} ${y1},${x1+60} ${by},${x1} ${by} L${x2} ${by} C${x2-60} ${by},${x2-60} ${y2},${x2} ${y2}`; }
+    else { const c=Math.max(60,(x2-x1)/2); d=`M${x1} ${y1} C${x1+c} ${y1},${x2-c} ${y2},${x2} ${y2}`; }
+    const ativo = a===sel||b===sel ? 'ativo':'';
+    h += `<path class="${ativo}" d="${d}"/>`;
+    if(rot) h += `<text x="${x1+14}" y="${y1-8}">${rot}</text>`;
+  });
+  svg.innerHTML = h;
+}
+function editor(){
+  const n = nos.find(n=>n.id===sel), p=document.getElementById('p-editar');
+  if(!n){p.innerHTML='<p style="color:var(--apagado)">Escolha um cartão no quadro.</p>';return;}
+  let h = `<div style="display:flex;gap:10px;align-items:center"><span class="ic ${n.tipo}">${icone[n.tipo]}</span><div><small style="color:var(--apagado);font-size:11px">${n.sub}</small><div style="font-weight:700">${n.titulo}</div></div></div>`;
+  if(n.tipo==='msg'){
+    h += `<label>Mensagem</label><textarea id="eTexto">${n.texto}</textarea>`;
+    h += `<div style="font-size:11px;color:var(--apagado);margin-top:4px">Use {primeiro_nome} para chamar a pessoa pelo nome.</div>`;
+    if(n.botao!==undefined) h += `<label>Botão</label><input id="eBotao" value="${n.botao}">`;
+    if(n.variacoes) h += `<label>Variações (uma por linha)</label><textarea id="eVar">${n.variacoes.join('\n')}</textarea>`;
+    if(n.titulo==='Mandar direct') h += `<div class="nota">Regra da Meta: só dá para mandar até 24 horas depois da última mensagem da pessoa.</div>`;
+  } else if(n.tipo==='gat'){
+    h += `<label>Em qual post</label><select><option>Qualquer post ou reels</option><option selected>Reels "Guia do Atacado 2027"</option><option>Anúncios</option></select>`;
+    h += `<label>Palavras-chave (separe por vírgula)</label><input id="eChips" value="${n.chips.join(', ')}">`;
+    h += `<div class="nota">Cada comentário recebe uma resposta no direct, em até 7 dias.</div>`;
+  } else if(n.chips){
+    h += `<label>Etiquetas</label><input id="eChips" value="${n.chips.join(', ')}">`;
+  } else h += `<label>Descrição</label><input value="${n.texto}" disabled>`;
+  h += `<div style="display:flex;gap:8px;margin-top:20px"><button class="pri" id="eSalvar">Aplicar</button><button id="eApagar">Apagar etapa</button></div>`;
+  p.innerHTML = h;
+  document.getElementById('eSalvar').onclick=()=>{
+    const t=document.getElementById('eTexto'), b=document.getElementById('eBotao'), v=document.getElementById('eVar'), c=document.getElementById('eChips');
+    if(t) n.texto=t.value; if(b) n.botao=b.value; if(v) n.variacoes=v.value.split('\n').filter(Boolean); if(c) n.chips=c.value.split(',').map(s=>s.trim()).filter(Boolean);
+    desenhar(); toast('Etapa atualizada (rascunho)');
+  };
+  document.getElementById('eApagar').onclick=()=>{ const i=nos.indexOf(n); nos.splice(i,1); sel=null; desenhar(); editor(); toast('Etapa apagada (rascunho)'); };
+}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+// arrastar cartões e fundo
+let drag=null;
+document.getElementById('quadro').addEventListener('pointerdown',e=>{
+  const no=e.target.closest('.no');
+  if(no){ const n=nos.find(n=>n.id==no.dataset.id); sel=n.id; drag={n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moveu:false}; desenhar(); editor(); abrir('editar'); }
+  else { drag={fundo:true,sx:e.clientX,sy:e.clientY,ox:px,oy:py}; e.currentTarget.classList.add('arrastando'); }
+});
+addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(drag.fundo){ px=drag.ox+e.clientX-drag.sx; py=drag.oy+e.clientY-drag.sy; mundo.style.transform=`translate(${px}px,${py}px) scale(${z})`; return; }
+  drag.n.x=drag.ox+(e.clientX-drag.sx)/z; drag.n.y=drag.oy+(e.clientY-drag.sy)/z;
+  const el=mundo.querySelector(`.no[data-id="${drag.n.id}"]`); el.style.left=drag.n.x+'px'; el.style.top=drag.n.y+'px'; ligar();
+});
+addEventListener('pointerup',()=>{drag=null;document.getElementById('quadro').classList.remove('arrastando')});
+document.getElementById('quadro').addEventListener('wheel',e=>{e.preventDefault();z=Math.min(1.5,Math.max(.4,z-e.deltaY*.001));desenhar()},{passive:false});
+document.getElementById('zMais').onclick=()=>{z=Math.min(1.5,z+.1);desenhar()};
+document.getElementById('zMenos').onclick=()=>{z=Math.max(.4,z-.1);desenhar()};
+document.getElementById('zFit').onclick=()=>{z=.64;px=20;py=70;desenhar()};
+
+// adicionar pela paleta
+document.querySelectorAll('[data-add]').forEach(it=>it.onclick=()=>{
+  const [tipo,titulo]=it.dataset.add.split(':'), id=Math.max(0,...nos.map(n=>n.id))+1;
+  const base={gat:{sub:'Quando',chips:['palavra']},msg:{sub:'Mensagem',texto:'Escreva a mensagem aqui',botao:titulo==='Mandar direct'?'Quero':undefined},cond:{sub:'Decidir',texto:'Sim ou não'},acao:{sub:'Ação',chips:['nova-etiqueta']},esp:{sub:'Esperar',texto:'1 dia'}}[tipo];
+  const ref=nos.find(n=>n.id===sel);
+  const n={id,tipo,titulo,met:{},...base,x:ref?ref.x+320:400,y:ref?ref.y+40:300};
+  nos.push(n); if(ref&&tipo!=='gat') fios.push([ref.id,id]); sel=id; desenhar(); editor(); abrir('editar'); toast(`"${titulo}" adicionada`);
+});
+
+// abas e prévia no celular
+function abrir(a){document.querySelectorAll('.abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));document.querySelectorAll('.painel').forEach(p=>p.classList.toggle('on',p.id==='p-'+a)); if(a==='celular') rodar();}
+document.querySelectorAll('.abas button').forEach(b=>b.onclick=()=>abrir(b.dataset.aba));
+let timers=[];
+function rodar(){
+  timers.forEach(clearTimeout); timers=[]; const c=document.getElementById('conversa'); c.innerHTML='';
+  const m3=nos.find(n=>n.id===3), m5=nos.find(n=>n.id===5);
+  const passos=[
+    ['eles','<i style="color:#888">Comentou no reels:</i> GUIA'],
+    m3&&['eu',m3.texto.replace('{primeiro_nome}','Ana')+(m3.botao?`<span class="bt">${m3.botao}</span>`:'')],
+    m3&&['eles',m3.botao||'ok'],
+    m5&&['eu',m5.texto+(m5.botao?`<span class="bt">${m5.botao}</span>`:'')],
+  ].filter(Boolean);
+  passos.forEach(([q,t],i)=>timers.push(setTimeout(()=>{const d=document.createElement('div');d.className='m '+q;d.innerHTML=t;c.appendChild(d);c.scrollTop=1e5},400+i*900)));
+}
+document.getElementById('btRepetir').onclick=rodar;
+document.getElementById('btTestar').onclick=()=>abrir('celular');
+document.getElementById('btPublicar').onclick=()=>toast('Protótipo: nada é publicado de verdade');
+
+desenhar(); editor();
+</script>
+</body>
+</html>
