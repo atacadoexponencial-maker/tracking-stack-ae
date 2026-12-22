@@ -1,5 +1,7 @@
 # Spec: automação de Instagram própria (sair do ManyChat)
 
+> série: S18
+
 Status: APROVADA pela Marcelle em 22/12/2026 ("pode seguir").
 
 ## Objetivo

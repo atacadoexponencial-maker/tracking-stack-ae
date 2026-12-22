@@ -14,3 +14,4 @@ spec.
 | S13 | — (issue avulsa) | concluidas_S13 |
 | S14 | — (issue avulsa) | concluidas_S14 |
 | S15 | — (issue avulsa) | concluidas_S15 |
+| S18 | spec-manychat-proprio.md | concluidas_S18 |
