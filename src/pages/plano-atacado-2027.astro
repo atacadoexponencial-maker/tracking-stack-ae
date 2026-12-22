@@ -6,10 +6,12 @@
 // usuária). A página da Imersão continua no ar; esta é uma página nova.
 //
 // Ainda em aberto (aparecem na página como marcador amarelo, ver .ipa-pendente):
-// horário, preço e lote, regra de reembolso, gravação, oferta da Mentoria no fim
-// e o link do checkout. Enquanto houver marcador, a página fica fora do Google
-// (noindex). Sem checkout definido, os botões levam à caixa da oferta e o botão
-// da caixa fica desabilitado; quando o link chegar, basta preencher CHECKOUT_URL.
+// horário, lote, regra de reembolso, oferta da Mentoria no fim e o link do
+// checkout (vai ser criado na Zouti). Definido em 22/12: preço R$ 19,90, sem
+// preço "de" riscado; sem gravação (só ao vivo). Enquanto houver marcador, a
+// página fica fora do Google (noindex). Sem checkout definido, os botões levam à
+// caixa da oferta e o botão da caixa fica desabilitado; quando o link chegar,
+// basta preencher CHECKOUT_URL.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VideoTestimonials from '../components/sections/VideoTestimonials.astro';
 import { Image } from 'astro:assets';
@@ -30,6 +32,9 @@ import igUzzy from '../assets/marcas-imersao/ig-uzzy.jpg';
 const CHECKOUT_URL = '';
 const TEM_CHECKOUT = CHECKOUT_URL !== '';
 
+// Preço do ingresso (definido em 22/12). Sem preço "de" riscado por enquanto.
+const PRECO = 'R$ 19,90';
+
 // Mesmos prints da página da Imersão.
 const marcas = [
   { img: igDiamandi, arroba: 'diamandijoias', nicho: 'prata 925 e semijoias' },
@@ -41,10 +46,9 @@ const marcas = [
 ];
 
 const plano = [
-  { titulo: 'Raio-X 2026', desc: 'De onde veio o seu faturamento este ano, entre revendedoras novas e recompra.' },
-  { titulo: 'A meta de 2027 com a conta por trás', desc: 'Quanto precisa vir de quem já compra e quanto de quem vai entrar.' },
-  { titulo: 'As prioridades do primeiro trimestre', desc: 'O que fazer primeiro e o que parar de fazer.' },
-  { titulo: 'A ação de janeiro', desc: 'O que colocar na rua com a sua base já na primeira semana.' },
+  { titulo: 'A conta do seu 2027', desc: 'De onde veio o faturamento de 2026 e quanto precisa vir, em 2027, de quem já compra e de quem vai entrar.' },
+  { titulo: 'Os três pontos que travam o seu atacado', desc: 'Entrada, primeiro pedido e recompra. Você descobre qual deles está mais fraco na sua marca.' },
+  { titulo: 'O plano de janeiro', desc: 'O que fazer na primeira semana do ano com a base que você já tem.' },
 ];
 
 const sinais = [
@@ -90,8 +94,7 @@ const faqs = [
   },
   {
     q: 'Vai ficar gravado?',
-    a: '',
-    pendente: '[CONFIRMAR]',
+    a: 'Não. O workshop é só ao vivo, no dia 13 de janeiro.',
   },
   {
     q: 'Vai ter oferta?',
@@ -290,7 +293,7 @@ const KICKER = 'Workshop ao vivo · 13 de janeiro · 2 horas';
           </ul>
           <div class="ipa-oferta__precos">
             <span class="ipa-oferta__de"><span class="ipa-pendente">[LOTE]</span></span>
-            <strong class="ipa-oferta__valor"><span class="ipa-pendente">[PREÇO]</span></strong>
+            <strong class="ipa-oferta__valor" data-preco>{PRECO}</strong>
           </div>
           <a
             class="ipa-botao ipa-botao--escuro ipa-oferta__botao"
