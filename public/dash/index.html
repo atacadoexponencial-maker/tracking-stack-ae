@@ -1824,6 +1824,7 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
       <div class="nav-grupo" role="group" aria-labelledby="nav-marketing" data-app="marketing">
         <span class="nav-rotulo" id="nav-marketing">Marketing</span>
         <a href="#instagram" data-secao="instagram">Instagram</a>
+        <a href="#ig-fluxos" data-secao="ig-fluxos">Automação do Instagram</a>
         <!-- E-mail próprio (spec-email-proprio.md, protótipos 373–376): public/dash/email-mkt.js -->
         <span class="nav-rotulo nav-rotulo--sub">E-mail</span>
         <a href="#mkt-email?v=campanhas" data-email-nav="campanhas">Campanhas</a>
@@ -2430,6 +2431,8 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
     <!-- E-mail próprio (spec-email-proprio.md). PROTÓTIPOS 373–376: só front,
          dados de exemplo. Desenhados por public/dash/email-mkt.js (e o quadro
          dos fluxos por public/dash/email-fluxos.js). -->
+    <!-- Automação do Instagram (spec-manychat-proprio.md, S18-06): public/dash/ig-fluxos.js -->
+    <section class="secao" id="secao-ig-fluxos"><div id="ig-fluxos-conteudo"></div></section>
     <section class="secao" id="secao-mkt-email"><div id="mkt-email-conteudo"></div></section>
     <section class="secao" id="secao-agenda-emails"><div id="agenda-emails-conteudo"></div></section>
 
@@ -2453,6 +2456,7 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
 <script src="/dash/agenda.js?v=2026-10-29a"></script>
 <script src="/dash/email-mkt.js"></script>
 <script src="/dash/email-fluxos.js"></script>
+<script src="/dash/ig-fluxos.js?v=2026-12-22a"></script>
 <script src="/dash/email-blocos.js?v=2026-11-03a"></script>
 <script src="/dash/argo-relatorio.js"></script>
 <script src="/dash/argo-contexto.js"></script>
@@ -7008,9 +7012,11 @@ R.agenda = () => window.AgendaDash.render({
 const emailCtx = () => ({ $, esc, fmtInt, fmtPct, tabela, tile, pedirConfirmacao, fetchJson, postJson, rerender: () => render(), escreverUrl: () => escreverUrl() });
 R['mkt-email'] = () => window.EmailMkt.render(emailCtx());
 R['agenda-emails'] = () => window.EmailMkt.renderAgenda(emailCtx());
+// ---------- Automação do Instagram (public/dash/ig-fluxos.js, S18-06) ----------
+R['ig-fluxos'] = () => window.IgFluxos.render({ esc, fetchJson: (p) => fetch(p + (p.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), postJson });
 
 // ---------- navegação/ciclo ----------
-const TITULOS = { visao: 'Visão geral', detalhado: 'Detalhado', arvore: 'Árvore', imersao: 'Imersão 2027', leads: 'Leads', vendas: 'Vendas', greenn: 'Greenn', atribuicao: 'Atribuição', metaads: 'Meta Ads', email: 'Email', workshops: 'Workshops', grupos: 'Grupos', disparos: 'Disparos', links: 'Links', bloqueios: 'Bloqueios', 'funis-relatorio': 'Funis do relatório', ab: 'Testes A/B', jornada: 'Jornada', eventos: 'Eventos', 'saude-meta': 'Saúde das integrações', cloudflare: 'Cloudflare', argo: 'Argo', cerebro: 'Cérebro', instagram: 'Instagram', agenda: 'Agenda', 'mkt-email': 'E-mail', 'agenda-emails': 'E-mails da agenda' };
+const TITULOS = { visao: 'Visão geral', detalhado: 'Detalhado', arvore: 'Árvore', imersao: 'Imersão 2027', leads: 'Leads', vendas: 'Vendas', greenn: 'Greenn', atribuicao: 'Atribuição', metaads: 'Meta Ads', email: 'Email', workshops: 'Workshops', grupos: 'Grupos', disparos: 'Disparos', links: 'Links', bloqueios: 'Bloqueios', 'funis-relatorio': 'Funis do relatório', ab: 'Testes A/B', jornada: 'Jornada', eventos: 'Eventos', 'saude-meta': 'Saúde das integrações', cloudflare: 'Cloudflare', argo: 'Argo', cerebro: 'Cérebro', instagram: 'Instagram', 'ig-fluxos': 'Automação do Instagram', agenda: 'Agenda', 'mkt-email': 'E-mail', 'agenda-emails': 'E-mails da agenda' };
 // Quais filtros do topo cada aba realmente usa. Antes o topo mostrava período e
 // funil em todas, e o subtítulo dizia "comparado ao período anterior" até em
 // aba que não compara nada. `nota` substitui as datas nas abas sem período.
@@ -7046,6 +7052,7 @@ const FILTROS = {
   // Protótipos do e-mail: email-mkt.js escreve a nota de cada vista.
   'mkt-email': { nota: '' },
   'agenda-emails': { nota: '' },
+  'ig-fluxos': { nota: 'fluxos automáticos do @felipesantosae' },
 };
 let secao = 'visao';
 let renderAtual = 0;
@@ -7082,6 +7089,7 @@ function escreverUrl() {
   if (secao === 'instagram' && igVista !== 'crescimento') ps.set('v', igVista);
   if (secao === 'agenda' && window.AgendaDash && window.AgendaDash.vista !== 'agendamentos') ps.set('v', window.AgendaDash.vista);
   if (secao === 'mkt-email' && window.EmailMkt && window.EmailMkt.vista !== 'campanhas') ps.set('v', window.EmailMkt.vista);
+  if (secao === 'ig-fluxos') { const fl = new URLSearchParams(location.hash.split('?')[1] || '').get('fluxo'); if (fl) ps.set('fluxo', fl); }
   const qs = ps.toString();
   history.replaceState(null, '', location.pathname + location.search + '#' + secao + (qs ? '?' + qs : ''));
 }
@@ -7120,7 +7128,7 @@ function lerUrl() {
 }
 
 // SONDA (02/10): o app aberto sai da aba. Cada app mostra só os grupos dele.
-const APP_DA_SECAO = { agenda: 'agenda', disparos: 'operacao', links: 'operacao', bloqueios: 'operacao', 'funis-relatorio': 'operacao', ab: 'operacao', instagram: 'marketing', 'mkt-email': 'marketing', 'agenda-emails': 'agenda' };
+const APP_DA_SECAO = { agenda: 'agenda', disparos: 'operacao', links: 'operacao', bloqueios: 'operacao', 'funis-relatorio': 'operacao', ab: 'operacao', instagram: 'marketing', 'ig-fluxos': 'marketing', 'mkt-email': 'marketing', 'agenda-emails': 'agenda' };
 function aplicarApp() {
   const app = APP_DA_SECAO[secao] || 'numeros';
   document.body.dataset.app = app;
