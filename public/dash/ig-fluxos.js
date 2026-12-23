@@ -179,8 +179,10 @@
     const larg = q ? q.clientWidth : 800, alt = q ? q.clientHeight : 560;
     const minX = Math.min(...ns.map((n) => n.x)), maxX = Math.max(...ns.map((n) => n.x + 256));
     const minY = Math.min(...ns.map((n) => n.y)), maxY = Math.max(...ns.map((n) => n.y + 190));
-    E.z = Math.max(0.5, Math.min(1, (larg - 60) / (maxX - minX + 40), (alt - 90) / (maxY - minY + 60)));
-    E.px = 30 - minX * E.z; E.py = 30 - minY * E.z;
+    const cabe = Math.min(1, (larg - 60) / (maxX - minX + 40), (alt - 90) / (maxY - minY + 60));
+    // Fluxo grande: em vez de encolher até ficar ilegível, começa legível pelo gatilho.
+    E.z = cabe >= 0.62 ? cabe : 0.72;
+    E.px = 30 - minX * E.z; E.py = (cabe >= 0.62 ? 30 : Math.max(20, (alt - (maxY - minY) * E.z) / 2)) - minY * E.z;
   }
 
   const g = () => E.fluxo.rascunho;
@@ -374,7 +376,7 @@
       h += '<label>Ligações</label>';
       for (const s of ss) {
         const atual = g().arestas.find((a) => a.de === n.id && a.saida === s)?.para || '';
-        h += `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="font-size:12px;min-width:90px">${esc(nomeSaida(n, s))} →</span><select data-saida="${esc(s)}"><option value="">(nenhum)</option>${g().nos.filter((o) => o.id !== n.id && o.tipo !== 'gatilho').map((o) => `<option value="${esc(o.id)}" ${o.id === atual ? 'selected' : ''}>${esc(CATALOGO[o.tipo].titulo)}: ${esc(resumo(o))}</option>`).join('')}</select></div>`;
+        h += `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="font-size:12px;min-width:90px">${esc(nomeSaida(n, s))} →</span><select data-saida="${esc(s)}"><option value="">(nenhum)</option>${g().nos.filter((o) => o.id !== n.id && o.tipo !== 'gatilho').map((o) => `<option value="${esc(o.id)}" ${o.id === atual ? 'selected' : ''}>${esc(CATALOGO[o.tipo].titulo)}${resumo(o) ? ': ' + esc(resumo(o)) : ''}</option>`).join('')}</select></div>`;
       }
     }
     const pend = pendDe(n.id);
@@ -384,7 +386,7 @@
     ligarPainel(p, n);
   }
 
-  const resumo = (o) => String(o.dados.texto || o.dados.pergunta || (o.dados.variacoes || [])[0] || o.dados.etiqueta || (o.dados.colocar || []).join(', ') || o.id).slice(0, 30);
+  const resumo = (o) => String(o.dados.texto || o.dados.pergunta || (o.dados.variacoes || [])[0] || o.dados.etiqueta || (o.dados.colocar || []).join(', ') || '').slice(0, 30);
 
   function ligarPainel(p, n) {
     const d = n.dados; const q = (s) => p.querySelector(s);
