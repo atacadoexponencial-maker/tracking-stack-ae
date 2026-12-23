@@ -2456,7 +2456,8 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
 <script src="/dash/agenda.js?v=2026-10-29a"></script>
 <script src="/dash/email-mkt.js"></script>
 <script src="/dash/email-fluxos.js"></script>
-<script src="/dash/ig-fluxos.js?v=2026-12-23b"></script>
+<script src="/dash/ig-comentarios.js?v=2026-12-23a"></script>
+<script src="/dash/ig-fluxos.js?v=2026-12-23c"></script>
 <script src="/dash/email-blocos.js?v=2026-11-03a"></script>
 <script src="/dash/argo-relatorio.js"></script>
 <script src="/dash/argo-contexto.js"></script>
@@ -7089,7 +7090,7 @@ function escreverUrl() {
   if (secao === 'instagram' && igVista !== 'crescimento') ps.set('v', igVista);
   if (secao === 'agenda' && window.AgendaDash && window.AgendaDash.vista !== 'agendamentos') ps.set('v', window.AgendaDash.vista);
   if (secao === 'mkt-email' && window.EmailMkt && window.EmailMkt.vista !== 'campanhas') ps.set('v', window.EmailMkt.vista);
-  if (secao === 'ig-fluxos') { const fl = new URLSearchParams(location.hash.split('?')[1] || '').get('fluxo'); if (fl) ps.set('fluxo', fl); }
+  if (secao === 'ig-fluxos') { const fl = new URLSearchParams(location.hash.split('?')[1] || '').get('fluxo'); if (fl) ps.set('fluxo', fl); const ab = new URLSearchParams(location.hash.split('?')[1] || '').get('aba'); if (ab) ps.set('aba', ab); }
   const qs = ps.toString();
   history.replaceState(null, '', location.pathname + location.search + '#' + secao + (qs ? '?' + qs : ''));
 }
