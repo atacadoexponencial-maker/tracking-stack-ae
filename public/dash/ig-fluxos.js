@@ -149,28 +149,15 @@
     desenharEditor();
   }
 
-  // Abas da tela: fluxos e comentários (S20, public/dash/ig-comentarios.js).
-  const abaAtual = () => new URLSearchParams(location.hash.split('?')[1] || '').get('aba') === 'comentarios' ? 'comentarios' : 'fluxos';
-  const abasTopo = (a) => `<div class="igf-abas" style="max-width:980px;margin-bottom:14px"><button data-aba-topo="fluxos" class="${a === 'fluxos' ? 'on' : ''}">Fluxos</button><button data-aba-topo="comentarios" class="${a === 'comentarios' ? 'on' : ''}">Comentários</button></div>`;
-  function ligarAbasTopo(el) {
-    el.querySelectorAll('[data-aba-topo]').forEach((b) => { b.onclick = () => { location.hash = b.dataset.abaTopo === 'comentarios' ? '#ig-fluxos?aba=comentarios' : '#ig-fluxos'; }; });
-  }
-
   async function lista() {
     const { esc } = E.ctx; const el = raiz();
-    if (abaAtual() === 'comentarios' && window.IgComentarios) {
-      el.innerHTML = abasTopo('comentarios') + '<div id="igf-comentarios"></div>';
-      ligarAbasTopo(el);
-      return window.IgComentarios.render(el.querySelector('#igf-comentarios'), E.ctx);
-    }
     el.innerHTML = '<p style="color:var(--apagado)">Carregando…</p>';
     let d;
     try { d = await E.ctx.fetchJson('/api/ig/fluxos'); } catch { el.innerHTML = '<div class="igf-vazio">Não foi possível carregar os fluxos. Recarregue a página.</div>'; return; }
     const fl = d.fluxos || [];
     const sit = (f) => (f.situacao === 'ativo' ? '<span class="igf-tag on">Ativo</span>' : f.situacao === 'pausado' ? '<span class="igf-tag">Pausado</span>' : '<span class="igf-tag">Rascunho</span>');
-    el.innerHTML = abasTopo('fluxos') + `<div class="igf-topo"><span class="igf-sp"></span><button class="igf-bt pri" id="igf-novo">+ Novo fluxo</button></div>
+    el.innerHTML = `<div class="igf-topo"><span class="igf-sp"></span><button class="igf-bt pri" id="igf-novo">+ Novo fluxo</button></div>
       <div class="igf-lista">${fl.length ? fl.map((f) => `<div class="igf-linha" data-id="${f.id}" role="button" tabindex="0"><span class="igf-ic gat">💬</span><div style="flex:1"><b>${esc(f.nome)}</b><small>${esc(GATILHO_NOME[f.gatilho?.gatilho] || 'Sem gatilho')}${(f.gatilho?.palavras || []).length ? ' · ' + esc(f.gatilho.palavras.join(', ')) : ''}</small></div>${f.mudancas_nao_publicadas ? '<span class="igf-tag alerta">Mudanças não publicadas</span>' : ''}${f.pendencias ? `<span class="igf-tag alerta">${f.pendencias} pendência${f.pendencias > 1 ? 's' : ''}</span>` : ''}${sit(f)}</div>`).join('') : '<div class="igf-vazio">Nenhum fluxo ainda. Crie o primeiro para responder comentários e mensagens do Instagram sozinho.</div>'}</div>`;
-    ligarAbasTopo(el);
     el.querySelector('#igf-novo').onclick = async () => {
       try { const r = await E.ctx.postJson('/api/ig/fluxos', { acao: 'criar', nome: 'Novo fluxo' }); ir(r.fluxo.id); } catch (e) { alert(e.mensagemUsuario || e.message); }
     };
@@ -553,5 +540,6 @@
     catch (e) { alert(e.mensagemUsuario || e.message); }
   }
 
-  window.IgFluxos = { render };
+  // estilo(): as telas de comentários e contatos reaproveitam botões, etiquetas e cores daqui.
+  window.IgFluxos = { render, estilo };
 })();

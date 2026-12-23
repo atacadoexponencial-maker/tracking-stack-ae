@@ -1825,6 +1825,8 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
         <span class="nav-rotulo" id="nav-marketing">Marketing</span>
         <a href="#instagram" data-secao="instagram">Instagram</a>
         <a href="#ig-fluxos" data-secao="ig-fluxos">Automação do Instagram</a>
+        <a href="#ig-comentarios" data-secao="ig-comentarios">Comentários do Instagram</a>
+        <a href="#ig-contatos" data-secao="ig-contatos">Contatos do Instagram</a>
         <!-- E-mail próprio (spec-email-proprio.md, protótipos 373–376): public/dash/email-mkt.js -->
         <span class="nav-rotulo nav-rotulo--sub">E-mail</span>
         <a href="#mkt-email?v=campanhas" data-email-nav="campanhas">Campanhas</a>
@@ -2433,6 +2435,9 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
          dos fluxos por public/dash/email-fluxos.js). -->
     <!-- Automação do Instagram (spec-manychat-proprio.md, S18-06): public/dash/ig-fluxos.js -->
     <section class="secao" id="secao-ig-fluxos"><div id="ig-fluxos-conteudo"></div></section>
+    <!-- Comentários (S20, public/dash/ig-comentarios.js) e contatos (S21, public/dash/ig-contatos.js) do Instagram -->
+    <section class="secao" id="secao-ig-comentarios"><div id="ig-comentarios-conteudo" class="igf"></div></section>
+    <section class="secao" id="secao-ig-contatos"><div id="ig-contatos-conteudo" class="igf"></div></section>
     <section class="secao" id="secao-mkt-email"><div id="mkt-email-conteudo"></div></section>
     <section class="secao" id="secao-agenda-emails"><div id="agenda-emails-conteudo"></div></section>
 
@@ -2456,8 +2461,9 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
 <script src="/dash/agenda.js?v=2026-10-29a"></script>
 <script src="/dash/email-mkt.js"></script>
 <script src="/dash/email-fluxos.js"></script>
-<script src="/dash/ig-comentarios.js?v=2026-12-23a"></script>
-<script src="/dash/ig-fluxos.js?v=2026-12-23c"></script>
+<script src="/dash/ig-comentarios.js?v=2026-12-23b"></script>
+<script src="/dash/ig-contatos.js?v=2026-12-23a"></script>
+<script src="/dash/ig-fluxos.js?v=2026-12-23d"></script>
 <script src="/dash/email-blocos.js?v=2026-11-03a"></script>
 <script src="/dash/argo-relatorio.js"></script>
 <script src="/dash/argo-contexto.js"></script>
@@ -7015,9 +7021,12 @@ R['mkt-email'] = () => window.EmailMkt.render(emailCtx());
 R['agenda-emails'] = () => window.EmailMkt.renderAgenda(emailCtx());
 // ---------- Automação do Instagram (public/dash/ig-fluxos.js, S18-06) ----------
 R['ig-fluxos'] = () => window.IgFluxos.render({ esc, key: () => key, fetchJson: (p) => fetch(p + (p.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), postJson });
+const igCtx = () => ({ esc, key: () => key, fetchJson: (p) => fetch(p + (p.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), postJson });
+R['ig-comentarios'] = () => { window.IgFluxos.estilo(); window.IgComentarios.render(document.getElementById('ig-comentarios-conteudo'), igCtx()); };
+R['ig-contatos'] = () => { window.IgFluxos.estilo(); window.IgContatos.render(igCtx()); };
 
 // ---------- navegação/ciclo ----------
-const TITULOS = { visao: 'Visão geral', detalhado: 'Detalhado', arvore: 'Árvore', imersao: 'Imersão 2027', leads: 'Leads', vendas: 'Vendas', greenn: 'Greenn', atribuicao: 'Atribuição', metaads: 'Meta Ads', email: 'Email', workshops: 'Workshops', grupos: 'Grupos', disparos: 'Disparos', links: 'Links', bloqueios: 'Bloqueios', 'funis-relatorio': 'Funis do relatório', ab: 'Testes A/B', jornada: 'Jornada', eventos: 'Eventos', 'saude-meta': 'Saúde das integrações', cloudflare: 'Cloudflare', argo: 'Argo', cerebro: 'Cérebro', instagram: 'Instagram', 'ig-fluxos': 'Automação do Instagram', agenda: 'Agenda', 'mkt-email': 'E-mail', 'agenda-emails': 'E-mails da agenda' };
+const TITULOS = { visao: 'Visão geral', detalhado: 'Detalhado', arvore: 'Árvore', imersao: 'Imersão 2027', leads: 'Leads', vendas: 'Vendas', greenn: 'Greenn', atribuicao: 'Atribuição', metaads: 'Meta Ads', email: 'Email', workshops: 'Workshops', grupos: 'Grupos', disparos: 'Disparos', links: 'Links', bloqueios: 'Bloqueios', 'funis-relatorio': 'Funis do relatório', ab: 'Testes A/B', jornada: 'Jornada', eventos: 'Eventos', 'saude-meta': 'Saúde das integrações', cloudflare: 'Cloudflare', argo: 'Argo', cerebro: 'Cérebro', instagram: 'Instagram', 'ig-fluxos': 'Automação do Instagram', 'ig-comentarios': 'Comentários do Instagram', 'ig-contatos': 'Contatos do Instagram', agenda: 'Agenda', 'mkt-email': 'E-mail', 'agenda-emails': 'E-mails da agenda' };
 // Quais filtros do topo cada aba realmente usa. Antes o topo mostrava período e
 // funil em todas, e o subtítulo dizia "comparado ao período anterior" até em
 // aba que não compara nada. `nota` substitui as datas nas abas sem período.
@@ -7054,6 +7063,8 @@ const FILTROS = {
   'mkt-email': { nota: '' },
   'agenda-emails': { nota: '' },
   'ig-fluxos': { nota: 'fluxos automáticos do @felipesantosae' },
+  'ig-comentarios': { nota: 'comentários do @felipesantosae desde 22/12/2026' },
+  'ig-contatos': { nota: 'quem já interagiu com o @felipesantosae' },
 };
 let secao = 'visao';
 let renderAtual = 0;
@@ -7090,7 +7101,8 @@ function escreverUrl() {
   if (secao === 'instagram' && igVista !== 'crescimento') ps.set('v', igVista);
   if (secao === 'agenda' && window.AgendaDash && window.AgendaDash.vista !== 'agendamentos') ps.set('v', window.AgendaDash.vista);
   if (secao === 'mkt-email' && window.EmailMkt && window.EmailMkt.vista !== 'campanhas') ps.set('v', window.EmailMkt.vista);
-  if (secao === 'ig-fluxos') { const fl = new URLSearchParams(location.hash.split('?')[1] || '').get('fluxo'); if (fl) ps.set('fluxo', fl); const ab = new URLSearchParams(location.hash.split('?')[1] || '').get('aba'); if (ab) ps.set('aba', ab); }
+  if (secao === 'ig-fluxos') { const fl = new URLSearchParams(location.hash.split('?')[1] || '').get('fluxo'); if (fl) ps.set('fluxo', fl); }
+  if (secao === 'ig-contatos') { const pe = new URLSearchParams(location.hash.split('?')[1] || '').get('pessoa'); if (pe) ps.set('pessoa', pe); }
   const qs = ps.toString();
   history.replaceState(null, '', location.pathname + location.search + '#' + secao + (qs ? '?' + qs : ''));
 }
@@ -7129,7 +7141,7 @@ function lerUrl() {
 }
 
 // SONDA (02/10): o app aberto sai da aba. Cada app mostra só os grupos dele.
-const APP_DA_SECAO = { agenda: 'agenda', disparos: 'operacao', links: 'operacao', bloqueios: 'operacao', 'funis-relatorio': 'operacao', ab: 'operacao', instagram: 'marketing', 'ig-fluxos': 'marketing', 'mkt-email': 'marketing', 'agenda-emails': 'agenda' };
+const APP_DA_SECAO = { agenda: 'agenda', disparos: 'operacao', links: 'operacao', bloqueios: 'operacao', 'funis-relatorio': 'operacao', ab: 'operacao', instagram: 'marketing', 'ig-fluxos': 'marketing', 'ig-comentarios': 'marketing', 'ig-contatos': 'marketing', 'mkt-email': 'marketing', 'agenda-emails': 'agenda' };
 function aplicarApp() {
   const app = APP_DA_SECAO[secao] || 'numeros';
   document.body.dataset.app = app;
