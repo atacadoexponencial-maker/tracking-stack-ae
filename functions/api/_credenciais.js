@@ -25,6 +25,8 @@ export const CATALOGO = [
   // Instagram próprio (S18-01): opcionais até a conta do Felipe ser ligada (S18-08).
   { nome: 'META_APP_SECRET', integracao: 'Instagram (automação)', obrigatoria: false },
   { nome: 'IG_WEBHOOK_VERIFY_TOKEN', integracao: 'Instagram (automação)', obrigatoria: false },
+  { nome: 'IG_PAGE_TOKEN', integracao: 'Instagram (automação)', obrigatoria: false },
+  { nome: 'IG_CONTA_ID', integracao: 'Instagram (automação)', obrigatoria: false, formato: 'numerico' },
   { nome: 'WINDSOR_API_KEY', integracao: 'Windsor (reserva do investimento)', obrigatoria: false },
   { nome: 'WINDSOR_META_ACCOUNT', integracao: 'Windsor (reserva do investimento)', obrigatoria: false },
   { nome: 'GA4_MEASUREMENT_ID', integracao: 'GA4', obrigatoria: true, formato: 'ga4' },
