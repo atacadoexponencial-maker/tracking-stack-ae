@@ -40,5 +40,5 @@ Nenhuma.
 
 - **Criar:** `migrations/0076_ig_envios.sql`
 - **Criar:** `functions/api/_ig-envio.js`
-- **Modificar:** `functions/api/_credenciais.js` (IG_PAGE_TOKEN)
+- **Modificar:** `functions/api/_credenciais.js` (IG_PAGE_TOKEN e IG_CONTA_ID, o id da conta fica em secret porque o repo é público)
 - **Criar:** `tests/ig-envio.test.js`
