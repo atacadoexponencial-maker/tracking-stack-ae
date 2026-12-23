@@ -128,7 +128,13 @@ async function usoNaConfig(env, chave) {
   const r = await env.DB.prepare("SELECT chave FROM email_config WHERE valor LIKE ?").bind(`%${chave}%`).all();
   return (r.results || []).map((x) => (x.chave === 'cabecalho_padrao' ? 'Cabeçalho padrão' : `Configuração (${x.chave})`));
 }
-export const consultasDeUsoImagem = [usoEmModelos, usoNaConfig];
+async function usoNosFluxosInstagram(env, chave) {
+  // Tabela da automação do Instagram (S19): onde ela não existe, não há uso.
+  let r;
+  try { r = await env.DB.prepare('SELECT nome FROM ig_fluxos WHERE rascunho LIKE ? OR publicado LIKE ? ORDER BY nome').bind(`%${chave}%`, `%${chave}%`).all(); } catch { return []; }
+  return (r.results || []).map((x) => `Fluxo do Instagram: ${x.nome}`);
+}
+export const consultasDeUsoImagem = [usoEmModelos, usoNaConfig, usoNosFluxosInstagram];
 
 export async function usosDaImagem(env, chave) {
   const listas = await Promise.all(consultasDeUsoImagem.map((c) => c(env, chave)));

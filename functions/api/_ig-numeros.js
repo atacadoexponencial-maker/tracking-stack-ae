@@ -9,7 +9,7 @@
 const agora = () => Math.floor(Date.now() / 1000);
 
 // Rótulo de cada resultado no cartão, por tipo de registro.
-const ROTULOS = { entrou: 'entraram', enviado: 'enviados', clicou: 'cliques', dado: 'responderam', sim: 'sim', nao: 'não', feito: 'feitos', recusado: 'bloqueados', erro: 'erros' };
+const ROTULOS = { entrou: 'entraram', enviado: 'enviados', clicou: 'cliques', dado: 'responderam', sim: 'sim', nao: 'não', feito: 'feitos', recusado: 'bloqueados', erro: 'erros', abriu_link: 'abriram o link' };
 
 export async function numerosDoFluxo(env, fluxoId, dias = 30, t = agora()) {
   const desde = dias === 'tudo' ? 0 : t - Math.max(1, Math.min(365, Number(dias) || 30)) * 86400;
@@ -22,8 +22,8 @@ export async function numerosDoFluxo(env, fluxoId, dias = 30, t = agora()) {
     const rot = ROTULOS[l.resultado];
     if (!rot || !l.n) continue;
     nos[l.no_id] = nos[l.no_id] || {};
-    // "entraram" conta pessoas; o resto conta vezes.
-    nos[l.no_id][rot] = l.resultado === 'entrou' ? l.pessoas : l.n;
+    // "entraram" e "abriram o link" contam pessoas; o resto conta vezes.
+    nos[l.no_id][rot] = l.resultado === 'entrou' || l.resultado === 'abriu_link' ? l.pessoas : l.n;
   }
   const tot = await env.DB.prepare(
     `SELECT COUNT(DISTINCT p.pessoa_id) AS pessoas,

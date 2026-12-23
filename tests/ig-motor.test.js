@@ -13,7 +13,7 @@ import { criarFluxo, salvarFluxo, publicarFluxo } from '../functions/api/_ig-flu
 import { contato } from '../functions/api/_ig-contatos.js';
 
 const mig = (n) => readFileSync(new URL(`../migrations/${n}`, import.meta.url), 'utf8');
-const MIGS = ['0020_crm_bridge.sql', '0075_ig_eventos.sql', '0076_ig_envios.sql', '0077_ig_contatos.sql', '0078_ig_fluxos.sql', '0079_ig_fluxo_pessoas.sql'];
+const MIGS = ['0020_crm_bridge.sql', '0075_ig_eventos.sql', '0076_ig_envios.sql', '0077_ig_contatos.sql', '0078_ig_fluxos.sql', '0079_ig_fluxo_pessoas.sql', '0080_ig_links.sql'];
 const CONTA = '999';
 const T = 1798000000;
 

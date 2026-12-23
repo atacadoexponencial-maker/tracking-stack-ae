@@ -2456,7 +2456,7 @@ mark.em-campo-ruim { background: rgba(210,74,63,0.14); color: var(--queda); bord
 <script src="/dash/agenda.js?v=2026-10-29a"></script>
 <script src="/dash/email-mkt.js"></script>
 <script src="/dash/email-fluxos.js"></script>
-<script src="/dash/ig-fluxos.js?v=2026-12-23a"></script>
+<script src="/dash/ig-fluxos.js?v=2026-12-23b"></script>
 <script src="/dash/email-blocos.js?v=2026-11-03a"></script>
 <script src="/dash/argo-relatorio.js"></script>
 <script src="/dash/argo-contexto.js"></script>
@@ -7013,7 +7013,7 @@ const emailCtx = () => ({ $, esc, fmtInt, fmtPct, tabela, tile, pedirConfirmacao
 R['mkt-email'] = () => window.EmailMkt.render(emailCtx());
 R['agenda-emails'] = () => window.EmailMkt.renderAgenda(emailCtx());
 // ---------- Automação do Instagram (public/dash/ig-fluxos.js, S18-06) ----------
-R['ig-fluxos'] = () => window.IgFluxos.render({ esc, fetchJson: (p) => fetch(p + (p.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), postJson });
+R['ig-fluxos'] = () => window.IgFluxos.render({ esc, key: () => key, fetchJson: (p) => fetch(p + (p.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), postJson });
 
 // ---------- navegação/ciclo ----------
 const TITULOS = { visao: 'Visão geral', detalhado: 'Detalhado', arvore: 'Árvore', imersao: 'Imersão 2027', leads: 'Leads', vendas: 'Vendas', greenn: 'Greenn', atribuicao: 'Atribuição', metaads: 'Meta Ads', email: 'Email', workshops: 'Workshops', grupos: 'Grupos', disparos: 'Disparos', links: 'Links', bloqueios: 'Bloqueios', 'funis-relatorio': 'Funis do relatório', ab: 'Testes A/B', jornada: 'Jornada', eventos: 'Eventos', 'saude-meta': 'Saúde das integrações', cloudflare: 'Cloudflare', argo: 'Argo', cerebro: 'Cérebro', instagram: 'Instagram', 'ig-fluxos': 'Automação do Instagram', agenda: 'Agenda', 'mkt-email': 'E-mail', 'agenda-emails': 'E-mails da agenda' };

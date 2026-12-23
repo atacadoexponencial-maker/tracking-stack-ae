@@ -29,6 +29,9 @@ export const normalizar = (s) => String(s || '').normalize('NFD').replace(/[\u03
 /** Palavra-chave para casar: como normalizar, e pontuação vira espaço ('atacado', #workshop, sell-out). */
 export const chave = (s) => normalizar(String(s || '').replace(/[^\p{L}\p{N}@]+/gu, ' '));
 
+/** Espera em segundos: `segundos` (S19) ou, nos quadros antigos, `minutos`. */
+export const segundosDe = (d) => (d?.segundos !== undefined && d?.segundos !== null && d?.segundos !== '' ? Number(d.segundos) : Number(d?.minutos) * 60);
+
 export const GATILHOS = ['comentario', 'dm_palavra', 'story_resposta', 'story_mencao', 'boas_vindas'];
 export const CAMPOS_PEDIDOS = ['email', 'telefone'];
 
@@ -40,6 +43,10 @@ function problemasMensagem(d) {
   if (b.length > LIMITES.botoes) p.push('Mais de 3 botões');
   if (b.some((x) => !String(x.titulo || '').trim())) p.push('Botão sem nome');
   if (b.some((x) => x.url && !/^https:\/\//.test(x.url))) p.push('Link do botão precisa começar com https://');
+  if (d.imagem) {
+    if (!/^https:\/\//.test(String(d.imagem))) p.push('Imagem sem endereço válido');
+    if ([...String(d.texto || '')].length > LIMITES.tituloCartao) p.push('Com imagem, o texto é a legenda do cartão: até 80 caracteres');
+  }
   return p;
 }
 
@@ -56,8 +63,9 @@ export const TIPOS = {
     },
   },
   direct: {
-    // Botão de link não tem saída; botão de resposta vira uma saída "botao:<i>".
-    saidas: (d) => ['proximo', ...lista(d.botoes).map((b, i) => (b.url ? null : `botao:${i}`)).filter(Boolean)],
+    // Botão de resposta vira a saída "botao:<i>" (obrigatória); botão de link, a saída
+    // opcional "link:<i>", seguida quando a pessoa abre o link (S19).
+    saidas: (d) => ['proximo', ...lista(d.botoes).map((b, i) => (b.url ? `link:${i}` : `botao:${i}`))],
     problemas: problemasMensagem,
   },
   resposta_publica: {
@@ -78,9 +86,10 @@ export const TIPOS = {
   equipe: { saidas: () => [], problemas: () => [] },
   esperar: {
     saidas: () => ['proximo'],
-    problemas: (d) => (Number(d.minutos) > 0 && Number(d.minutos) <= 60 * 23 ? [] : ['Espera entre 1 minuto e 23 horas (janela de 24 horas da Meta)']),
+    problemas: (d) => { const s = segundosDe(d); return s >= 1 && s <= 23 * 3600 ? [] : ['Espera entre 1 segundo e 23 horas (janela de 24 horas da Meta)']; },
   },
   segue: { saidas: () => ['sim', 'nao'], problemas: () => [] },
+  clicou: { saidas: () => ['sim', 'nao'], problemas: () => [] },
   tem_etiqueta: {
     saidas: () => ['sim', 'nao'],
     problemas: (d) => (String(d.etiqueta || '').trim() ? [] : ['Escolha a etiqueta']),
@@ -120,7 +129,7 @@ export function pendencias(grafo) {
     const usadas = grafo.arestas.filter((a) => a.de === n.id);
     for (const a of usadas) if (!validas.includes(a.saida)) saida.push({ no: n.id, problema: 'Ligação numa saída que não existe' });
     // Decisões precisam das duas saídas ligadas; botão de resposta precisa levar a algum lugar.
-    if (n.tipo === 'segue' || n.tipo === 'tem_etiqueta') {
+    if (n.tipo === 'segue' || n.tipo === 'tem_etiqueta' || n.tipo === 'clicou') {
       for (const s of validas) if (!usadas.some((a) => a.saida === s)) saida.push({ no: n.id, problema: `Saída "${s === 'sim' ? 'sim' : 'não'}" solta` });
     }
     for (const s of validas.filter((x) => x.startsWith('botao:'))) {

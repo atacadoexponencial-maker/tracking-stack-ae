@@ -21,13 +21,19 @@
 // responderia a si mesmo.
 //
 // Prefixo "_": o Cloudflare Pages não transforma o arquivo em rota.
-import { fluxosAtivos, chave } from './_ig-fluxos.js';
-import { respostaPrivada, mandarDirect, respostaPublica } from './_ig-envio.js';
+import { fluxosAtivos, chave, segundosDe } from './_ig-fluxos.js';
+import { respostaPrivada, mandarDirect, respostaPublica, reagir } from './_ig-envio.js';
+import { linkRastreado, clicouNoFluxo } from './_ig-links.js';
 import { registrarInteracao, contato, mudarEtiquetas, gravarCampo, conferirSeguidor } from './_ig-contatos.js';
 import { padronizarTelefone } from '../_telefone.js';
 
 const agora = () => Math.floor(Date.now() / 1000);
 const MAX_PASSOS = 30;
+// Esperas curtas (S19) rodam na hora, até este total por rodada; acima disso, vão
+// para a rodada de cada minuto. O Cloudflare segura a tarefa uns 30 s depois da resposta.
+const ESPERA_NA_HORA = 20;
+/** Trocável no teste. */
+export const relogio = { dormir: (ms) => new Promise((r) => setTimeout(r, ms)) };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const lista = (v) => (Array.isArray(v) ? v : []);
 
@@ -49,7 +55,7 @@ export function interpretar(linha) {
   const m = e.message || {};
   if (m.is_deleted) return { tipo: 'ignorar' };
   if (m.quick_reply) return { tipo: 'botao', pessoaId, payload: String(m.quick_reply.payload || ''), texto: m.text || '', em };
-  if (m.reply_to?.story) return { tipo: 'story_resposta', pessoaId, texto: m.text || '', em };
+  if (m.reply_to?.story) return { tipo: 'story_resposta', pessoaId, texto: m.text || '', mid: m.mid ? String(m.mid) : null, em };
   if (lista(m.attachments).some((a) => a?.type === 'story_mention')) return { tipo: 'story_mencao', pessoaId, texto: '', em };
   return { tipo: 'dm', pessoaId, texto: m.text || '', em };
 }
@@ -109,11 +115,23 @@ async function enviarMensagem(env, fluxo, no, pessoaId, ctx, mensagem, t) {
   return mandarDirect(env, { pessoaId, ultimaMensagemEm: c?.ultima_mensagem_em, mensagem }, t);
 }
 
+/** `{nome}` vira o primeiro nome do perfil; sem nome, o @usuario; sem os dois, some. */
+export async function personalizar(env, pessoaId, texto, t) {
+  const s = String(texto || '');
+  if (!s.includes('{nome}')) return s;
+  let c = await contato(env, pessoaId);
+  if (c && !c.nome && !c.usuario) { await conferirSeguidor(env, pessoaId, t); c = await contato(env, pessoaId); }
+  const primeiro = String(c?.nome || '').trim().split(/\s+/)[0];
+  const nome = primeiro || (c?.usuario ? `@${c.usuario}` : '');
+  return s.split('{nome}').join(nome).replace(/[ \t]+([,.!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+/gm, '');
+}
+
 /** Anda o fluxo a partir de `noId` até uma espera ou o fim. */
 export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entrou = false } = {}) {
   const { grafo } = fluxo;
   let atual = noId;
   let primeiro = entrou;
+  let dormido = 0;
   for (let i = 0; atual && i < MAX_PASSOS; i++) {
     const no = grafo.nos.find((n) => n.id === atual);
     if (!no) break;
@@ -123,8 +141,14 @@ export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entr
     if (no.tipo === 'gatilho') {
       await passo(env, fluxo.id, no.id, pessoaId, 'entrou', t);
     } else if (no.tipo === 'direct') {
-      const botoes = lista(d.botoes).map((b, j) => (b.url ? { titulo: b.titulo, url: b.url } : { titulo: b.titulo, resposta: `ig:${fluxo.id}:${no.id}:${j}` }));
-      const r = await enviarMensagem(env, fluxo, no, pessoaId, ctx, { texto: d.texto, botoes }, t);
+      const botoes = [];
+      for (const [j, b] of lista(d.botoes).entries()) {
+        botoes.push(b.url
+          ? { titulo: b.titulo, url: await linkRastreado(env, { fluxoId: fluxo.id, noId: no.id, botao: j, pessoaId, destino: b.url }, t) }
+          : { titulo: b.titulo, resposta: `ig:${fluxo.id}:${no.id}:${j}` });
+      }
+      const texto = await personalizar(env, pessoaId, d.texto, t);
+      const r = await enviarMensagem(env, fluxo, no, pessoaId, ctx, { texto, botoes, imagem: d.imagem || null }, t);
       await passo(env, fluxo.id, no.id, pessoaId, r.status, t);
       if (r.status !== 'enviado' && r.status !== 'fila') { await guardar({}); return; }
       if (botoes.some((b) => b.resposta)) { await guardar({ no: no.id, esperando: 'botao' }); return; }
@@ -134,7 +158,7 @@ export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entr
         await passo(env, fluxo.id, no.id, pessoaId, r.status, t);
       }
     } else if (no.tipo === 'pedir_dado') {
-      const r = await enviarMensagem(env, fluxo, no, pessoaId, ctx, { texto: d.pergunta }, t);
+      const r = await enviarMensagem(env, fluxo, no, pessoaId, ctx, { texto: await personalizar(env, pessoaId, d.pergunta, t) }, t);
       await passo(env, fluxo.id, no.id, pessoaId, r.status, t);
       if (r.status !== 'enviado' && r.status !== 'fila') { await guardar({}); return; }
       ctx.tentativas = 0;
@@ -150,9 +174,13 @@ export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entr
       return;
     } else if (no.tipo === 'esperar') {
       const prox = seguinte(grafo, no.id, 'proximo');
+      const seg = segundosDe(d);
       await passo(env, fluxo.id, no.id, pessoaId, 'feito', t);
-      await guardar(prox ? { no: no.id, esperando: 'tempo', acordarEm: t + Number(d.minutos) * 60 } : {});
-      return;
+      if (prox && seg > 0 && dormido + seg <= ESPERA_NA_HORA) { dormido += seg; await relogio.dormir(seg * 1000); }
+      else { await guardar(prox ? { no: no.id, esperando: 'tempo', acordarEm: t + Math.max(1, Math.round(seg)) } : {}); return; }
+    } else if (no.tipo === 'clicou') {
+      saida = (await clicouNoFluxo(env, fluxo.id, pessoaId, ctx.desde || 0)) ? 'sim' : 'nao';
+      await passo(env, fluxo.id, no.id, pessoaId, saida, t);
     } else if (no.tipo === 'segue') {
       saida = (await conferirSeguidor(env, pessoaId, t)) ? 'sim' : 'nao';
       await passo(env, fluxo.id, no.id, pessoaId, saida, t);
@@ -230,8 +258,12 @@ export async function processarLinha(env, linha, t = agora()) {
   const primeira = !antes || !antes.ultima_mensagem_em;
   const fluxo = fluxos.find((f) => casa(f.grafo.nos.find((n) => n.tipo === 'gatilho')?.dados, ev, { primeira }));
   if (!fluxo) return 'sem_fluxo';
-  const ctx = ev.tipo === 'comentario' ? { comentarioId: ev.comentarioId, comentadoEm: ev.em } : {};
+  const ctx = ev.tipo === 'comentario' ? { comentarioId: ev.comentarioId, comentadoEm: ev.em, desde: t } : { desde: t };
   const ini = fluxo.grafo.nos.find((n) => n.tipo === 'gatilho');
+  // Coração automático na resposta a story (opção do gatilho).
+  if (ev.tipo === 'story_resposta' && ini.dados?.coracao && ev.mid) {
+    await reagir(env, { pessoaId: ev.pessoaId, mensagemId: ev.mid, ultimaMensagemEm: ev.em }, t);
+  }
   await andar(env, fluxo, ev.pessoaId, ini.id, ctx, t, { entrou: true });
   return 'entrou';
 }
@@ -262,4 +294,22 @@ export async function rodar(env, t = agora()) {
   }
   const eventos = await processarPendentes(env, t);
   return { acordados, eventos: eventos.length };
+}
+
+/** Primeiro clique num link rastreado: etiqueta do botão e saída "link:<i>" (S19). */
+export async function aoClicarLink(env, link, t = agora()) {
+  const fluxo = (await fluxosAtivos(env)).find((f) => f.id === Number(link.fluxo_id));
+  if (!fluxo) return 'sem_fluxo';
+  const no = fluxo.grafo.nos.find((n) => n.id === link.no_id);
+  const botao = lista(no?.dados?.botoes)[Number(link.botao)];
+  await passo(env, fluxo.id, link.no_id, link.pessoa_id, 'abriu_link', t);
+  const etiqueta = String(botao?.etiqueta || '').trim();
+  if (etiqueta) await mudarEtiquetas(env, link.pessoa_id, { colocar: [etiqueta] }, t);
+  const prox = seguinte(fluxo.grafo, link.no_id, `link:${Number(link.botao)}`);
+  if (!prox) return 'anotado';
+  const p = await pessoaNoFluxo(env, fluxo.id, link.pessoa_id);
+  const ctx = p?.contexto || { desde: t };
+  if (!p) await guardarPessoa(env, fluxo.id, link.pessoa_id, { contexto: ctx, entrou: true }, t);
+  await andar(env, fluxo, link.pessoa_id, prox, ctx, t);
+  return 'seguiu';
 }
