@@ -1,8 +1,8 @@
 // GET  /api/ig/comentarios?key=...&situacao=sem_resposta|respondido|funil|oculto&post=<id>
-// POST /api/ig/comentarios?key=...  { acao: 'responder' | 'direct', id, texto } | { acao: 'ocultar', id, ocultar }
+// POST /api/ig/comentarios?key=...  { acao: 'responder' | 'direct', id, texto } | { acao: 'fluxo', id, fluxo_id } | { acao: 'ocultar', id, ocultar }
 //
 // S20, spec-ig-comentarios.md. Regras em ../_ig-comentarios.js. Só com a chave do dash.
-import { ErroComentario, listar, responder, responderDirect, ocultar } from '../_ig-comentarios.js';
+import { ErroComentario, listar, responder, responderDirect, responderComFluxo, ocultar } from '../_ig-comentarios.js';
 
 const json = (dados, status = 200) => Response.json(dados, { status });
 const autorizado = (url, env) => !!env.DASH_KEY && url.searchParams.get('key') === env.DASH_KEY;
@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   if (!autorizado(url, env)) return json({ error: 'Unauthorized' }, 401);
   let b;
   try { b = await request.json(); } catch { return json({ error: 'Corpo inválido' }, 400); }
-  const acoes = { responder: () => responder(env, b), direct: () => responderDirect(env, b), ocultar: () => ocultar(env, b) };
+  const acoes = { responder: () => responder(env, b), direct: () => responderDirect(env, b), fluxo: () => responderComFluxo(env, b), ocultar: () => ocultar(env, b) };
   if (!acoes[b?.acao]) return json({ error: 'Ação desconhecida' }, 400);
   return responderJson(acoes[b.acao]);
 }

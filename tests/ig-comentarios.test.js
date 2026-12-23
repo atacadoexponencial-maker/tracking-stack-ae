@@ -126,3 +126,20 @@ test('S20: a migration preenche com os comentários antigos e marca os já respo
     { id: 'r1', proprio: 1, respondido_em: null, anuncio: 0, midia_original: null },
   ]);
 });
+
+test('S21: responder com fluxo manda o fluxo ativo como resposta ao comentário, uma vez só', async () => {
+  const f = await criarFluxo(env, { nome: 'Guia' }, T);
+  await salvarFluxo(env, { id: f.id, grafo: { nos: [{ id: 'g', tipo: 'gatilho', dados: { gatilho: 'comentario', midia: 'qualquer', palavras: ['nunca'] } }, { id: 'pub', tipo: 'resposta_publica', dados: { variacoes: ['Te mandei no direct!'] } }, { id: 'd', tipo: 'direct', dados: { texto: 'Aqui está o guia' } }], arestas: [{ de: 'g', saida: 'proximo', para: 'pub' }, { de: 'pub', saida: 'proximo', para: 'd' }] }, versao: f.versao }, T);
+  const rascunho = await criarFluxo(env, { nome: 'R' }, T);
+  await chegar([com('adorei', { id: 'c1' })]);
+  assert.equal((await post({ acao: 'fluxo', id: 'c1', fluxo_id: f.id })).status, 409); // ainda é rascunho
+  await publicarFluxo(env, { id: f.id }, T);
+  assert.equal((await post({ acao: 'fluxo', id: 'c1', fluxo_id: rascunho.id })).status, 409);
+  const r = await post({ acao: 'fluxo', id: 'c1', fluxo_id: f.id });
+  assert.equal(r.status, 200);
+  assert.match(chamadas.find((x) => /\/c1\/replies$/.test(x.url)).corpo.message, /Te mandei/);
+  assert.deepEqual(chamadas.find((x) => x.corpo?.recipient?.comment_id).corpo.recipient, { comment_id: 'c1' });
+  const [c] = await get();
+  assert.equal(c.funil.nome, 'Guia'); assert.ok(c.respondido_em); assert.equal(c.pode_direct, false);
+  assert.equal((await post({ acao: 'fluxo', id: 'c1', fluxo_id: f.id })).status, 409);
+});
