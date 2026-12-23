@@ -389,6 +389,7 @@ export const KNOWN_PAGE_PATHS = new Set([
   '/workshop-black-exponencial-2026',
   '/obrigado-black-exponencial',
   '/imersao-planejamento-atacado',
+  '/plano-atacado-2027',
   '/workshop-confirmacao',
 ]);
 

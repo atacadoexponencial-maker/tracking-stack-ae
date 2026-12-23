@@ -1,0 +1,1646 @@
+---
+// Página de vendas do workshop pago Plano Atacado 2027 (13/01/2027, 2 horas, ao vivo).
+//
+// Copy: "Plano Atacado 2027 · copy da página", enviada pela usuária em 22/12.
+// Layout: o mesmo da /imersao-planejamento-atacado, seção por seção (pedido da
+// usuária). A página da Imersão continua no ar; esta é uma página nova.
+//
+// Definido em 22/12: 19h, preço único R$ 19,90 (sem lote e sem preço "de"),
+// sem gravação, reembolso igual ao da Imersão, Mentoria apresentada no fim.
+// Falta só o link do checkout (Zouti). Sem ele, os botões levam à caixa da
+// oferta e o botão da caixa mostra "Inscrições abrem em breve", apagado e sem
+// clique; quando o link chegar, basta preencher CHECKOUT_URL. A página segue
+// fora do Google (noindex) até a venda abrir.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoTestimonials from '../components/sections/VideoTestimonials.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import fotoQuadro from '../assets/imersao/felipe-quadro.jpg';
+import fotoNotebook from '../assets/imersao/felipe-notebook.jpg';
+import fotoRetrato from '../assets/imersao/felipe-retrato.jpg';
+import { DEPOIMENTOS_HOME } from '../data/depoimentos.js';
+import igDiamandi from '../assets/marcas-imersao/ig-diamandi.jpg';
+import igLazarf from '../assets/marcas-imersao/ig-lazarf.jpg';
+import igUp from '../assets/marcas-imersao/ig-upsemijoia.jpg';
+import igValentt from '../assets/marcas-imersao/ig-valentt.jpg';
+import igWillinha from '../assets/marcas-imersao/ig-willinha.jpg';
+import igUzzy from '../assets/marcas-imersao/ig-uzzy.jpg';
+
+// Destino de compra: PONTO ÚNICO de configuração. Vazio = checkout ainda não
+// definido (botão da caixa da oferta desabilitado).
+const CHECKOUT_URL = '';
+const TEM_CHECKOUT = CHECKOUT_URL !== '';
+
+// Preço do ingresso (definido em 22/12). Sem preço "de" riscado por enquanto.
+const PRECO = 'R$ 19,90';
+
+// Mesmos prints da página da Imersão.
+const marcas = [
+  { img: igDiamandi, arroba: 'diamandijoias', nicho: 'prata 925 e semijoias' },
+  { img: igLazarf, arroba: 'lazarf_', nicho: 'moda fitness' },
+  { img: igUp, arroba: 'up_semijoia', nicho: 'semijoias' },
+  { img: igValentt, arroba: 'valenttmodaa', nicho: 'vestuário' },
+  { img: igWillinha, arroba: 'barracadowillinha', nicho: 'moda feminina' },
+  { img: igUzzy, arroba: 'uzzytshirt.atacado', nicho: 't-shirts femininas' },
+];
+
+const plano = [
+  { titulo: 'A conta do seu 2027', desc: 'De onde veio o faturamento de 2026 e quanto precisa vir, em 2027, de quem já compra e de quem vai entrar.' },
+  { titulo: 'Os três pontos que travam o seu atacado', desc: 'Entrada, primeiro pedido e recompra. Você descobre qual deles está mais fraco na sua marca.' },
+  { titulo: 'O plano de janeiro', desc: 'O que fazer na primeira semana do ano com a base que você já tem.' },
+];
+
+const sinais = [
+  'a meta do ano for só um número, sem saber de onde ele vem;',
+  'você não souber quantas revendedoras ativas tem hoje e quantas pararam de comprar;',
+  'ninguém cuidar de quem já comprou;',
+  'o Instagram e o anúncio continuarem trazendo gente que não revende;',
+  'janeiro começar sem uma ação pronta para a base.',
+];
+
+// Seção 6: data e formato. "pendente" = marcador amarelo.
+const formato = [
+  { rotulo: 'Quarta-feira, 13 de janeiro' },
+  { rotulo: '19h' },
+  { rotulo: 'Online e ao vivo' },
+  { rotulo: '2 horas' },
+];
+
+const ofertaItens = [
+  '2 horas ao vivo com o Felipe Santos;',
+  'o plano de 2027 do seu atacado, com os números da sua marca;',
+  'os números de referência das marcas que o Felipe mentora.',
+];
+
+const faqs = [
+  {
+    q: 'Serve para a minha marca?',
+    a: 'Serve para marcas que já vendem no atacado para revendedoras. Se você ainda não vende no atacado, o workshop não é para você agora.',
+  },
+  {
+    q: 'Quanto tempo dura?',
+    a: '2 horas, ao vivo, no dia 13 de janeiro, às 19h.',
+  },
+  {
+    q: 'O que preciso levar?',
+    a: 'Os números do seu atacado em 2026: o faturamento de cada mês, quantas revendedoras ativas você tem e quantas entraram no ano.',
+  },
+  {
+    q: 'Por que fazer agora?',
+    a: 'Porque janeiro já é o primeiro mês do ano difícil. Quem planeja em fevereiro perde o trimestre que mais importa.',
+  },
+  {
+    q: 'Vai ficar gravado?',
+    a: 'Não. O workshop é só ao vivo, no dia 13 de janeiro.',
+  },
+  {
+    q: 'Vai ter oferta?',
+    a: 'Vai. No fim, o Felipe apresenta a Mentoria para quem quiser ajuda na execução do plano. O restante do encontro é conteúdo.',
+  },
+];
+
+const HEADLINE = '2027 vai ser difícil. Para o atacado que entrar sem plano.';
+const BOTAO = 'Quero o meu plano de 2027';
+const KICKER = 'Workshop ao vivo · 13 de janeiro · 2 horas';
+---
+
+<BaseLayout
+  title="Plano Atacado 2027 | Workshop ao vivo com Felipe Santos, 13/01"
+  description="Em 2 horas ao vivo com Felipe Santos, você monta o plano do seu atacado para atravessar 2027: quem compra de novo, quem entra e o que fazer primeiro em janeiro."
+  showHeader={false}
+  noindex={true}
+>
+  <div class="ipa" data-vendas="abertas">
+
+    <!-- 1. Topo ------------------------------------------------------------- -->
+    <header class="ipa-hero">
+      <Image
+        src={fotoQuadro}
+        alt="Felipe Santos escrevendo Entrada Previsível no quadro"
+        class="ipa-hero__foto"
+        widths={[640, 960, 1400, 1800]}
+        sizes="(min-width: 880px) 60vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="ipa-hero__veu" aria-hidden="true"></div>
+
+      <div class="ipa-topo">
+        <Image src={logo} alt="Atacado Exponencial" height={72} class="ipa-topo__logo" />
+        <p class="ipa-topo__data">
+          <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /></svg>
+          <span>Workshop ao vivo</span><span class="ipa-topo__sep" aria-hidden="true">·</span><span>13 de janeiro</span><span class="ipa-topo__sep" aria-hidden="true">·</span><span>2 horas</span>
+        </p>
+      </div>
+
+      <div class="ipa-hero__corpo">
+        <p class="ipa-hero__tags">{KICKER}</p>
+        <h1 class="ipa-hero__titulo">{HEADLINE}</h1>
+        <p class="ipa-hero__sub">
+          Em 2 horas ao vivo com Felipe Santos, você monta o plano do seu atacado para atravessar o
+          ano: quem compra de novo, quem entra e o que fazer primeiro em janeiro.
+        </p>
+        <!-- O botão do topo sempre leva à caixa da oferta, nunca direto ao checkout. -->
+        <a class="ipa-botao" href="#ingresso">
+          <span>{BOTAO}</span>
+          <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a3.5 3.5 0 0 0 0-7Z" /><path d="M14 5v14" stroke-dasharray="2 2.2" /></svg>
+        </a>
+      </div>
+
+      <!-- Destaque, colado na base do topo (igual à Imersão) -->
+      <ul class="ipa-destaque">
+        <li><strong>+7 anos</strong> no atacado</li>
+        <li><strong>+100 marcas</strong> de atacado mentoradas</li>
+        <li>marcas de <strong>R$&nbsp;200&nbsp;mil a 7&nbsp;dígitos</strong> por mês</li>
+      </ul>
+    </header>
+
+    <main>
+      <!-- 2. O ano difícil ----------------------------------------------------- -->
+      <section class="ipa-dobrar">
+        <div class="ipa-largura ipa-dobrar__grade">
+          <h2 class="ipa-h2">O ano difícil não chega igual para todo atacado</h2>
+          <div class="ipa-dobrar__texto">
+            <p>
+              Juro alto, família endividada, consumidora comprando menos. Quem sente primeiro é a
+              revendedora, e logo depois a sua marca.
+            </p>
+            <p>
+              Mas o faturamento do seu atacado continua saindo de três lugares: quantas
+              revendedoras ativas você tem, quantas delas compram de novo e quanto cada uma leva
+              por pedido.
+            </p>
+            <p class="ipa-dobrar__conta">
+              Quem sabe qual desses três está mais fraco atravessa 2027. Quem não sabe descobre em
+              março, com o caixa apertado.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Marcas que aplicam o método (igual à Imersão) --------------------- -->
+      <section class="ipa-marcas" aria-labelledby="ipa-marcas-titulo">
+        <ul class="ipa-marcas__faixa">
+          {marcas.map((m) => (
+            <li class="ipa-marca">
+              <button type="button" class="ipa-marca__link" data-ampliar aria-label={`Ampliar o perfil @${m.arroba}`}>
+                <Image
+                  src={m.img}
+                  alt={`Perfil @${m.arroba} no Instagram`}
+                  widths={[320, 422]}
+                  sizes="17rem"
+                  class="ipa-marca__print"
+                  loading="lazy"
+                />
+                <span class="ipa-marca__legenda">
+                  <span class="ipa-marca__nicho">{m.nicho}</span>
+                  <span class="ipa-marca__arroba">@{m.arroba}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <h2 class="ipa-marcas__titulo" id="ipa-marcas-titulo">
+          Marcas de atacado que aplicam o método do Felipe
+        </h2>
+      </section>
+
+      <!-- 4. Identificação ----------------------------------------------------- -->
+      <section class="ipa-claro ipa-sinais">
+        <div class="ipa-largura ipa-sinais__grade">
+          <h2 class="ipa-h2 ipa-h2--frase ipa-sinais__titulo">O seu atacado vai sentir 2027 se:</h2>
+          <ul class="ipa-sinais__lista">
+            {sinais.map((s) => (
+              <li>
+                <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m9 9 6 6M15 9l-6 6" /></svg>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="ipa-sinais__fecho">Se você se viu em um desses, o Plano Atacado 2027 é para você.</p>
+          <a class="ipa-botao ipa-botao--escuro ipa-sinais__botao" href="#ingresso">
+            <span>{BOTAO}</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 5. O que você leva do workshop ---------------------------------------- -->
+      <section class="ipa-claro ipa-decisoes">
+        <div class="ipa-decisoes__foto">
+          <Image
+            src={fotoNotebook}
+            alt="Felipe Santos trabalhando no notebook"
+            widths={[480, 800, 1100]}
+            sizes="(min-width: 880px) 38vw, 100vw"
+            loading="lazy"
+          />
+        </div>
+        <div class="ipa-decisoes__texto">
+          <h2 class="ipa-h2">O que você leva do workshop</h2>
+          <dl class="ipa-decisoes__lista">
+            {plano.map((d) => (
+              <div class="ipa-decisoes__linha">
+                <dt>{d.titulo}</dt>
+                <dd>{d.desc}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="ipa-decisoes__fecho">Você sai das 2 horas com o plano escrito, com os números da sua marca.</p>
+        </div>
+      </section>
+
+      <!-- 6. Data e formato ---------------------------------------------------- -->
+      <section class="ipa-dia">
+        <div class="ipa-largura ipa-dia__grade">
+          <div class="ipa-dia__cabeca">
+            <p class="ipa-pilula">
+              <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /></svg>
+              Quarta-feira, 13/01 | 2 horas
+            </p>
+            <h2 class="ipa-h2">Data e formato</h2>
+          </div>
+          <div class="ipa-dia__cartao">
+            <ol class="ipa-dia__lista">
+              {formato.map((f) => (
+                <li>
+                  <span class="ipa-dia__hora">
+                    <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                    {f.pendente ? <span class="ipa-pendente">{f.rotulo}</span> : f.rotulo}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Caixa da oferta ---------------------------------------------------- -->
+      <section class="ipa-oferta" id="ingresso">
+        <div class="ipa-oferta__cartao">
+          <h2 class="ipa-oferta__titulo">Plano Atacado 2027</h2>
+          <p class="ipa-oferta__data">Quarta-feira, 13/01 | Online e ao vivo</p>
+          <ul class="ipa-oferta__itens">
+            {ofertaItens.map((item) => (
+              <li>
+                <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="ipa-oferta__precos">
+            <strong class="ipa-oferta__valor" data-preco>{PRECO}</strong>
+          </div>
+          <a
+            class="ipa-botao ipa-botao--escuro ipa-oferta__botao"
+            href={TEM_CHECKOUT ? CHECKOUT_URL : undefined}
+            aria-disabled={TEM_CHECKOUT ? undefined : 'true'}
+            data-sem-checkout={TEM_CHECKOUT ? undefined : ''}
+          >
+            <span>{TEM_CHECKOUT ? 'Garantir minha vaga' : 'Inscrições abrem em breve'}</span>
+          </a>
+          <p class="ipa-oferta__garantia">
+            <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.7v5.9c0 4.9 3.3 8.5 8 10 4.7-1.5 8-5.1 8-10V5.7l-8-3.2Z" /><path d="m8.6 12 2.4 2.4 4.4-4.6" /></svg>
+            <span>Participou e achou que não valeu? Você pede o reembolso até 2 dias depois do evento.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- 8. Depoimentos: mesmos vídeos e texto da Imersão, em faixa bege -->
+      <div class="ipa-depoimentos">
+        <VideoTestimonials
+          title="O que dizem as marcas que aplicam o método"
+          sub="São marcas que vendem para revendedoras, como a sua. Aperte o play e ouça o que mudou no atacado delas."
+          videos={DEPOIMENTOS_HOME}
+        />
+      </div>
+
+      <!-- 9. Quem conduz (texto da Imersão) ------------------------------------- -->
+      <section class="ipa-felipe">
+        <div class="ipa-largura ipa-felipe__grade">
+          <div class="ipa-felipe__texto">
+            <h2 class="ipa-felipe__nome">Felipe Santos</h2>
+            <p class="ipa-felipe__bio">
+              Há mais de sete anos no atacado. Mentor de mais de 100 marcas, de R$&nbsp;200&nbsp;mil a
+              sete dígitos por mês. Criador da Equação Exponencial: Entrada Previsível de novos
+              revendedores + Recompra Escalável de revendedores ativos.
+            </p>
+          </div>
+          <div class="ipa-felipe__foto">
+            <Image
+              src={fotoRetrato}
+              alt="Retrato de Felipe Santos ajeitando os óculos"
+              widths={[480, 800, 1100]}
+              sizes="(min-width: 880px) 40vw, 100vw"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Perguntas frequentes ---------------------------------------------- -->
+      <section class="ipa-faq">
+        <div class="ipa-largura ipa-faq__grade">
+          <h2 class="ipa-h2">Perguntas frequentes</h2>
+          <div class="ipa-faq__lista">
+            {faqs.map((f) => (
+              <details class="ipa-faq__item">
+                <summary>
+                  <span>{f.q}</span>
+                  <svg class="ipa-icone ipa-faq__sinal" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+                </summary>
+                <p>
+                  {f.a}{f.pendente && <span class="ipa-pendente">{f.pendente}</span>}{f.fim}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fechamento (igual à Imersão: headline + botão) ---------------------------- -->
+    <section class="ipa-fechamento">
+      <div class="ipa-largura ipa-fechamento__corpo">
+        <h2 class="ipa-fechamento__titulo">{HEADLINE}</h2>
+        <a class="ipa-botao" href="#ingresso">
+          <span>{BOTAO}</span>
+          <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a3.5 3.5 0 0 0 0-7Z" /><path d="M14 5v14" stroke-dasharray="2 2.2" /></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Print do perfil ampliado (igual à Imersão: o toque só amplia). -->
+    <dialog class="ipa-zoom" aria-label="Perfil ampliado">
+      <img class="ipa-zoom__img" src={igDiamandi.src} alt="" loading="lazy" />
+      <button type="button" class="ipa-zoom__fechar" aria-label="Fechar">
+        <svg class="ipa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Paleta: só as cores do site (src/styles/global.css). */
+  .ipa {
+    --carvao: #1e1e1e;
+    --fundo: #171717;
+    --cinza: #393536;
+    --bege: #f5f0eb;
+    --bege-tinta: rgba(30, 30, 30, 0.72);
+    --branco-2: rgba(255, 255, 255, 0.68);
+    --fio: rgba(255, 255, 255, 0.12);
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    background: var(--fundo);
+    color: #fff;
+    overflow-x: clip;
+  }
+  .ipa ::selection {
+    background: var(--bege);
+    color: var(--carvao);
+  }
+  .ipa-largura {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .ipa-icone {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ipa-h2 {
+    font-size: clamp(1.7rem, 4.4vw, 3.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  /* Título que é uma frase inteira: caixa normal, para a caixa alta ficar só
+     na headline e nos títulos curtos. */
+  .ipa-h2--frase {
+    text-transform: none;
+    line-height: 1.05;
+  }
+
+  /* ---- Botão: retângulo chapado, como na referência ------------------------ */
+  .ipa-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: var(--bege);
+    color: var(--carvao);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 1.15rem 1.75rem;
+    border-radius: 4px;
+    box-shadow: 0 10px 30px -12px rgba(245, 240, 235, 0.45);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  }
+  .ipa-botao:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px -14px rgba(245, 240, 235, 0.6);
+  }
+  .ipa-botao:focus-visible,
+  .ipa a:focus-visible,
+  .ipa summary:focus-visible {
+    outline: 2px solid var(--bege);
+    outline-offset: 3px;
+  }
+  .ipa-botao--escuro {
+    background: var(--carvao);
+    color: var(--bege);
+    box-shadow: 0 12px 28px -14px rgba(30, 30, 30, 0.55);
+  }
+  .ipa-botao--escuro:hover {
+    box-shadow: 0 16px 34px -14px rgba(30, 30, 30, 0.7);
+  }
+  .ipa-claro .ipa-botao--escuro:focus-visible,
+  .ipa-oferta .ipa-botao--escuro:focus-visible {
+    outline-color: var(--carvao);
+  }
+
+  /* ---- Vendas encerradas ---------------------------------------------------- */
+  .ipa-encerrado {
+    background: var(--cinza);
+    text-align: center;
+    padding: 1rem var(--gutter);
+    font-weight: 700;
+  }
+  .ipa[data-vendas='encerradas'] .ipa-encerrado[hidden] {
+    display: block;
+  }
+  /* Encerradas: o aviso acompanha a rolagem e somem as partes que só fazem
+     sentido com venda aberta (cartão de preço e fechamento). */
+  .ipa[data-vendas='encerradas'] .ipa-encerrado {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .ipa[data-vendas='encerradas'] .ipa-oferta,
+  .ipa[data-vendas='encerradas'] .ipa-fechamento {
+    display: none;
+  }
+  .ipa[data-vendas='encerradas'] .ipa-preco-bloco {
+    display: none;
+  }
+  /* Os botões continuam no lugar, desabilitados: apagados e sem clique. */
+  .ipa[data-vendas='encerradas'] [data-ir-preco],
+  .ipa[data-vendas='encerradas'] [data-checkout] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* ---- 1. Topo ------------------------------------------------------------- */
+  .ipa-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--carvao);
+  }
+  /* Celular: a foto é um bloco no alto (rosto e quadro visíveis) e o texto
+     entra por baixo, sobre o véu que funde a foto no carvão. */
+  .ipa-hero__foto {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: max(50svh, 20rem);
+    object-fit: cover;
+    object-position: 58% 30%;
+    z-index: -2;
+  }
+  .ipa-hero__veu {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: max(50svh, 20rem);
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(30, 30, 30, 0.6) 0%, rgba(30, 30, 30, 0) 22%),
+      linear-gradient(0deg, var(--carvao) 0%, rgba(30, 30, 30, 0.88) 36%, rgba(30, 30, 30, 0) 66%);
+  }
+  .ipa-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem var(--gutter);
+    border-bottom: 1px solid var(--fio);
+  }
+  .ipa-topo__logo {
+    height: 1.6rem;
+    width: auto;
+    filter: brightness(0) invert(1);
+  }
+  .ipa-topo__data {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(23, 23, 23, 0.55);
+    backdrop-filter: blur(6px);
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .ipa-topo__sep {
+    color: rgba(255, 255, 255, 0.4);
+    margin-inline: 0.1rem;
+  }
+  .ipa-hero__tags {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--bege);
+    margin-bottom: -0.35rem;
+  }
+  @media (max-width: 719px) {
+    .ipa-topo__data {
+      display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    .ipa-topo__logo {
+      height: 1.35rem;
+    }
+  }
+  .ipa-hero__corpo {
+    margin-top: auto;
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: clamp(8.5rem, 24svh, 15rem) var(--gutter) 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+  .ipa-hero__titulo {
+    max-width: 19ch;
+    font-size: clamp(1.9rem, 7.7vw, 3.6rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .ipa-hero__sub {
+    max-width: 36rem;
+    color: var(--branco-2);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .ipa-hero .ipa-botao {
+    margin-top: 0.4rem;
+  }
+
+  /* ---- Barra de progresso do lote ------------------------------------------ */
+  .ipa-progresso {
+    width: 100%;
+    max-width: 28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .ipa-progresso__trilho {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  /* Enche por transform (scaleX), não por width: sem recalcular layout. */
+  .ipa-progresso__cheio {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--bege);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ipa-progresso__texto {
+    font-size: 0.78rem;
+    color: var(--branco-2);
+    line-height: 1.5;
+  }
+  .ipa-progresso__texto strong {
+    color: #fff;
+  }
+  /* O preço é o argumento da primeira tela: maior que o resto da linha. */
+  .ipa-hero .ipa-progresso__texto [data-preco] {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .ipa-progresso--claro .ipa-progresso__trilho {
+    background: rgba(30, 30, 30, 0.14);
+  }
+  .ipa-progresso--claro .ipa-progresso__cheio {
+    background: var(--carvao);
+  }
+  .ipa-progresso--claro .ipa-progresso__texto {
+    color: var(--bege-tinta);
+    text-align: center;
+  }
+
+  /* ---- 2. Destaque --------------------------------------------------------- */
+  .ipa-destaque {
+    list-style: none;
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: 1.25rem var(--gutter) 1.75rem;
+    display: grid;
+    gap: 0.9rem;
+    border-top: 1px solid var(--fio);
+    color: var(--branco-2);
+    font-size: 0.85rem;
+  }
+  .ipa-destaque strong {
+    color: #fff;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    margin-inline-end: 0.3rem;
+  }
+
+  /* ---- 3. Marcas ------------------------------------------------------------ */
+  .ipa-marcas {
+    padding-block: 3.5rem 4.5rem;
+    background: var(--fundo);
+  }
+  .ipa-marcas__faixa {
+    list-style: none;
+    display: flex;
+    gap: 0.9rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding: 0 var(--gutter) 0.5rem;
+    scrollbar-width: none;
+  }
+  .ipa-marcas__faixa::-webkit-scrollbar {
+    display: none;
+  }
+  .ipa-marca {
+    flex: 0 0 15.5rem;
+    scroll-snap-align: start;
+  }
+  /* O card é o print: recorte alto, borda fina e a legenda por cima de um véu
+     escuro na base, como os cards de mentorados da referência. */
+  .ipa-marca__link {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: zoom-in;
+    aspect-ratio: 422 / 600;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--fio);
+    background: #fff;
+    box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.9);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ipa-marca__link:hover {
+    transform: translateY(-4px);
+  }
+  .ipa-marca__print {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .ipa-marca__legenda {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 3.5rem 1rem 1rem;
+    background: linear-gradient(0deg, rgba(23, 23, 23, 0.96) 15%, rgba(23, 23, 23, 0));
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .ipa-marca__nicho {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(245, 240, 235, 0.75);
+  }
+  .ipa-marca__arroba {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  /* Print ampliado */
+  .ipa-zoom {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
+  .ipa-zoom::backdrop {
+    background: rgba(23, 23, 23, 0.88);
+  }
+  .ipa-zoom__img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(92vw, 30rem);
+    max-height: 86svh;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+    cursor: zoom-out;
+  }
+  .ipa-zoom__fechar {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: var(--carvao);
+    color: var(--bege);
+    cursor: pointer;
+  }
+  .ipa-zoom__fechar .ipa-icone {
+    width: 1.2rem;
+    height: 1.2rem;
+    stroke-width: 2.2;
+  }
+  .ipa-zoom__fechar:focus-visible {
+    outline: 2px solid var(--bege);
+    outline-offset: 3px;
+  }
+  /* ---- Janela de cadastro: folha bege, como o cartão de preço ---------------- */
+  .ipa-cadastro {
+    --erro: #9c2318;
+    width: min(100vw - 1.5rem, 27rem);
+    max-width: none;
+    max-height: calc(var(--ipa-altura, 100dvh) - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--bege);
+    color: var(--carvao);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  }
+  .ipa-cadastro::backdrop {
+    background: rgba(23, 23, 23, 0.82);
+  }
+  .ipa-cadastro[open] {
+    animation: ipa-cadastro-sobe 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes ipa-cadastro-sobe {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ipa-cadastro[open] {
+      animation: none;
+    }
+  }
+  /* Celular: a janela encosta no alto, para o teclado não cobrir os campos. */
+  @media (max-width: 719px) {
+    .ipa-cadastro {
+      margin-top: 0.75rem;
+      margin-bottom: auto;
+    }
+  }
+  .ipa-cadastro ::selection {
+    background: var(--carvao);
+    color: var(--bege);
+  }
+  .ipa-cadastro__folha {
+    position: relative;
+  }
+  .ipa-cadastro__fechar {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--carvao);
+    cursor: pointer;
+  }
+  .ipa-cadastro__fechar .ipa-icone {
+    width: 1.15rem;
+    height: 1.15rem;
+    stroke-width: 2.2;
+  }
+  .ipa-cadastro__form {
+    display: grid;
+    gap: 0.85rem;
+    /* Só o formulário e o botão (pedido da usuária em 14/11); o alto guarda o lugar do X. */
+    padding: 2.9rem 1.5rem 0;
+  }
+  .ipa-cadastro__campo {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .ipa-cadastro__campo label {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .ipa-cadastro__campo input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(30, 30, 30, 0.32);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--carvao);
+    caret-color: var(--carvao);
+    font: inherit;
+    /* 16px: abaixo disso o iPhone dá zoom na página ao tocar no campo. */
+    font-size: 1rem;
+  }
+  .ipa-cadastro__campo input:focus-visible,
+  .ipa-cadastro__fechar:focus-visible,
+  .ipa-cadastro .ipa-botao:focus-visible {
+    outline: 2px solid var(--carvao);
+    outline-offset: 2px;
+  }
+  .ipa-cadastro__campo input[aria-invalid='true'] {
+    border-color: var(--erro);
+    box-shadow: inset 0 0 0 1px var(--erro);
+  }
+  .ipa-cadastro__erro {
+    color: var(--erro);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  /* O botão acompanha a rolagem da janela: com o teclado aberto ele continua à vista. */
+  .ipa-cadastro__pe {
+    position: sticky;
+    bottom: 0;
+    margin-inline: -1.5rem;
+    padding: 0.4rem 1.5rem 1.4rem;
+    background: linear-gradient(to bottom, rgba(245, 240, 235, 0), var(--bege) 0.6rem);
+  }
+  .ipa-cadastro__enviar {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ipa-cadastro__enviar[disabled] {
+    opacity: 0.75;
+    cursor: progress;
+    transform: none;
+  }
+  :global(html:has(.ipa-cadastro[open])) {
+    overflow: hidden;
+  }
+  .ipa-marcas__titulo {
+    max-width: 76rem;
+    margin: 2.5rem auto 0;
+    padding-inline: var(--gutter);
+    text-align: right;
+    font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+    font-weight: 400;
+    color: var(--branco-2);
+    line-height: 1.35;
+  }
+
+  /* ---- Seções claras (bege) ------------------------------------------------- */
+  .ipa-claro {
+    background: var(--bege);
+    color: var(--carvao);
+  }
+
+  /* ---- 4. Decisões ---------------------------------------------------------- */
+  .ipa-decisoes {
+    display: grid;
+    padding-block: 0 4.5rem;
+  }
+  .ipa-decisoes__foto img {
+    width: 100%;
+    height: 22rem;
+    object-fit: cover;
+    object-position: 50% 30%;
+    display: block;
+  }
+  .ipa-decisoes__texto {
+    padding: 3rem var(--gutter) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+  .ipa-decisoes__lista {
+    width: 100%;
+    border-top: 1px solid rgba(30, 30, 30, 0.15);
+  }
+  .ipa-decisoes__linha {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid rgba(30, 30, 30, 0.15);
+  }
+  .ipa-decisoes__linha dt {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .ipa-decisoes__linha dd {
+    color: var(--bege-tinta);
+    font-size: 0.98rem;
+  }
+  .ipa-decisoes__fecho {
+    color: var(--bege-tinta);
+    font-size: 1rem;
+    max-width: 30rem;
+  }
+  .ipa-decisoes__frase {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* ---- 5. Identificação ------------------------------------------------------ */
+  .ipa-sinais {
+    padding-block: 4rem 5rem;
+    border-top: 1px solid rgba(30, 30, 30, 0.1);
+  }
+  .ipa-sinais__grade {
+    display: grid;
+    gap: 2rem;
+  }
+  .ipa-sinais__lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ipa-sinais__lista li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid rgba(30, 30, 30, 0.08);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: rgba(30, 30, 30, 0.85);
+  }
+  .ipa-sinais__lista .ipa-icone {
+    margin-top: 0.15rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--carvao);
+  }
+  .ipa-sinais__fecho {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .ipa-sinais__botao {
+    justify-self: start;
+  }
+
+  /* ---- 6. Felipe ------------------------------------------------------------- */
+  .ipa-felipe {
+    padding-block: 4.5rem;
+    background: var(--carvao);
+  }
+  .ipa-felipe__grade {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .ipa-felipe__papel {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(245, 240, 235, 0.7);
+  }
+  .ipa-felipe__nome {
+    margin-top: 0.6rem;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .ipa-felipe__bio {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    color: var(--branco-2);
+    font-size: 1.08rem;
+    line-height: 1.6;
+  }
+  .ipa-felipe__foto img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 12%;
+    border-radius: 10px;
+    display: block;
+  }
+
+  /* ---- 7. Como funciona o dia ------------------------------------------------- */
+  .ipa-dia {
+    padding-block: 4.5rem;
+    background: var(--fundo);
+  }
+  .ipa-dia__grade {
+    display: grid;
+    gap: 2.25rem;
+    align-items: center;
+  }
+  .ipa-dia__cabeca {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .ipa-pilula {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  /* Card com luz diagonal em bege sobre o cinza quente: o equivalente do
+     degradê vermelho do cronograma da referência, dentro da nossa paleta. */
+  .ipa-dia__cartao {
+    position: relative;
+    border-radius: 12px;
+    padding: 4.5rem 1.25rem 1.25rem;
+    background:
+      linear-gradient(135deg, rgba(245, 240, 235, 0.32) 0%, rgba(245, 240, 235, 0.06) 28%, transparent 46%),
+      linear-gradient(160deg, var(--cinza) 0%, #262424 55%, var(--carvao) 100%);
+    border: 1px solid var(--fio);
+    box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.9);
+  }
+  .ipa-dia__lista {
+    list-style: none;
+    border: 1px solid var(--fio);
+    border-radius: 8px;
+    background: rgba(23, 23, 23, 0.55);
+  }
+  .ipa-dia__lista li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.15rem;
+  }
+  .ipa-dia__lista li + li {
+    border-top: 1px solid var(--fio);
+  }
+  .ipa-dia__hora {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ipa-dia__o {
+    color: var(--branco-2);
+    font-size: 0.95rem;
+  }
+
+  /* ---- 8. Preço: bloco bege chapado (o vermelho da referência) --------------- */
+  .ipa-oferta {
+    padding: 4.5rem var(--gutter) 5rem;
+    background:
+      radial-gradient(60rem 30rem at 50% 0%, rgba(245, 240, 235, 0.08), transparent 70%),
+      var(--fundo);
+    scroll-margin-top: 1rem;
+  }
+  .ipa-oferta__cartao {
+    max-width: 32rem;
+    margin-inline: auto;
+    background: var(--bege);
+    color: var(--carvao);
+    border-radius: 12px;
+    padding: 2.25rem 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-shadow: 0 40px 80px -40px rgba(245, 240, 235, 0.35);
+  }
+  .ipa-oferta__titulo {
+    font-size: 1.35rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .ipa-oferta__data {
+    align-self: flex-start;
+    border: 1px solid rgba(30, 30, 30, 0.3);
+    border-radius: 4px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .ipa-oferta__itens {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ipa-oferta__itens li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .ipa-oferta__itens .ipa-icone {
+    margin-top: 0.15rem;
+    stroke-width: 2.2;
+  }
+  .ipa-oferta__precos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(30, 30, 30, 0.15);
+  }
+  .ipa-oferta__de {
+    font-size: 0.95rem;
+    color: var(--bege-tinta);
+  }
+  .ipa-oferta__valor {
+    font-size: clamp(3.75rem, 14vw, 5.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ipa-oferta__botao {
+    width: 100%;
+  }
+  .ipa-oferta__garantia {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--bege-tinta);
+  }
+  .ipa-oferta__garantia .ipa-icone {
+    margin-top: 0.1rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--carvao);
+  }
+  .ipa-oferta .ipa-progresso {
+    max-width: none;
+  }
+
+  /* ---- 9. Depoimentos em faixa bege ------------------------------------------ */
+  /* VideoTestimonials é compartilhado com a home: aqui só muda o fundo e o
+     tamanho do título, sem tocar no componente. */
+  .ipa-depoimentos :global(.vtesti) {
+    background: var(--bege);
+  }
+  .ipa-depoimentos :global(.vtesti .eyebrow) {
+    display: none;
+  }
+  .ipa-depoimentos :global(.vtesti .section-title) {
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  /* ---- 3. Por que dobrar é possível ------------------------------------------- */
+  .ipa-dobrar {
+    padding-block: 4.5rem;
+    background: var(--carvao);
+    border-top: 1px solid var(--fio);
+  }
+  .ipa-dobrar__grade {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .ipa-dobrar__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: var(--branco-2);
+    font-size: 1.08rem;
+    line-height: 1.6;
+    max-width: 34rem;
+  }
+  .ipa-dobrar__conta {
+    color: #fff;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 3.4vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--fio);
+    text-wrap: balance;
+  }
+
+  /* ---- 11. Garantia ------------------------------------------------------------ */
+  /* Faixa bege chapada, do mesmo peso do bloco de preço: a garantia é
+     argumento de venda, não nota de rodapé. */
+  .ipa-garantia {
+    padding-block: 4.5rem;
+    background: var(--bege);
+    color: var(--carvao);
+  }
+  .ipa-garantia__grade {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  .ipa-garantia__selo {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 999px;
+    background: var(--carvao);
+    color: var(--bege);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 24px 40px -22px rgba(30, 30, 30, 0.7);
+  }
+  .ipa-garantia__selo .ipa-icone {
+    width: 3.4rem;
+    height: 3.4rem;
+    stroke-width: 1.3;
+  }
+  .ipa-garantia__texto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+  .ipa-garantia .ipa-botao {
+    margin-top: 0.6rem;
+  }
+  .ipa-garantia .ipa-botao--escuro:focus-visible {
+    outline-color: var(--carvao);
+  }
+  .ipa-garantia__titulo {
+    max-width: 16ch;
+  }
+  .ipa-garantia__resposta {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+
+  /* ---- 11. FAQ ----------------------------------------------------------------- */
+  .ipa-faq {
+    padding-block: 4.5rem;
+    background: var(--fundo);
+  }
+  .ipa-faq__grade {
+    display: grid;
+    gap: 2rem;
+  }
+  .ipa-faq__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ipa-faq__item {
+    background: #242424;
+    border: 1px solid var(--fio);
+    border-radius: 8px;
+  }
+  .ipa-faq__item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.2rem;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .ipa-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .ipa-faq__sinal {
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: var(--bege);
+    color: var(--carvao);
+    stroke-width: 2.4;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ipa-faq__item[open] .ipa-faq__sinal {
+    transform: rotate(45deg);
+  }
+  .ipa-faq__item p {
+    padding: 0 1.2rem 1.2rem;
+    color: var(--branco-2);
+    line-height: 1.6;
+    max-width: 62ch;
+  }
+
+  /* ---- 12. Fechamento ----------------------------------------------------------- */
+  .ipa-fechamento {
+    padding-block: 5rem 5.5rem;
+    background:
+      radial-gradient(50rem 24rem at 50% 100%, rgba(245, 240, 235, 0.1), transparent 70%),
+      var(--carvao);
+    border-top: 1px solid var(--fio);
+  }
+  .ipa-fechamento__corpo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2rem;
+  }
+  .ipa-fechamento .ipa-progresso {
+    margin-top: -0.75rem;
+    text-align: center;
+  }
+  .ipa-fechamento__titulo {
+    max-width: 22ch;
+    font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* ---- Celular de tela curta (ex.: navegador de dentro do Instagram): a foto
+     encolhe e o texto sobe, para o botão e o preço caberem na primeira tela. */
+  @media (max-width: 879px) and (max-height: 700px) {
+    .ipa-hero__foto,
+    .ipa-hero__veu {
+      height: max(42svh, 17rem);
+    }
+    .ipa-hero__corpo {
+      padding-top: clamp(6rem, 16svh, 12rem);
+    }
+  }
+
+  /* ---- Celular estreito: botão ocupa a largura --------------------------------- */
+  @media (max-width: 560px) {
+    .ipa-botao {
+      width: 100%;
+      padding-inline: 0.75rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+    .ipa-botao > span {
+      text-wrap: balance;
+    }
+    .ipa-oferta {
+      padding-inline: 0.75rem;
+    }
+    .ipa-oferta__cartao {
+      padding-inline: 1.1rem;
+    }
+  }
+
+  /* ---- Aviso de cookies menor SÓ nesta página (decisão da usuária, 12/11):
+     no celular ele cobria o botão e o preço do topo, então fica compacto e no
+     alto da tela. O componente é do site inteiro e não foi tocado. ------------------------------------------------ */
+  @media (max-width: 767px) {
+    :global(body:has(.ipa) .aviso-cookies) {
+      left: 8px;
+      right: 8px;
+      /* No alto, sobre a faixa do logo: embaixo ele cobria o botão do topo em
+         celular de tela curta (navegador de dentro do Instagram). */
+      top: calc(8px + env(safe-area-inset-top));
+      bottom: auto;
+      gap: 0.6rem;
+      padding: 0.45rem 0.5rem 0.45rem 0.7rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      line-height: 1.3;
+    }
+    :global(body:has(.ipa) .aviso-cookies__botao) {
+      min-width: 0;
+      padding: 0.4rem 0.7rem;
+    }
+  }
+
+  /* ---- Tablet em diante ----------------------------------------------------------- */
+  @media (min-width: 720px) {
+    .ipa-hero__tags {
+      display: none;
+    }
+    .ipa-destaque {
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+    }
+    .ipa-marca {
+      flex-basis: 17rem;
+    }
+  }
+
+  @media (min-width: 880px) {
+    /* Computador: foto à direita, texto à esquerda sobre o véu horizontal. */
+    .ipa-hero__foto {
+      inset: 0 0 0 auto;
+      width: 62%;
+      height: 100%;
+      object-position: 50% 22%;
+    }
+    .ipa-hero__veu {
+      inset: 0;
+      height: 100%;
+      background:
+        linear-gradient(90deg, var(--carvao) 38%, rgba(30, 30, 30, 0.85) 50%, rgba(30, 30, 30, 0) 75%),
+        linear-gradient(0deg, var(--carvao) 0%, rgba(30, 30, 30, 0) 30%);
+    }
+    .ipa-hero__corpo {
+      margin-block: auto;
+      padding-top: 3rem;
+    }
+    .ipa-decisoes {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 4rem;
+      padding-block: 5.5rem;
+      align-items: center;
+    }
+    .ipa-decisoes__foto img {
+      height: auto;
+      aspect-ratio: 4 / 5;
+      border-radius: 0 12px 12px 0;
+    }
+    .ipa-decisoes__texto {
+      padding: 0 var(--gutter) 0 0;
+      max-width: 40rem;
+    }
+    .ipa-decisoes__linha {
+      grid-template-columns: 13rem 1fr;
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+    .ipa-sinais__grade {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 4rem;
+      align-items: start;
+    }
+    .ipa-sinais__titulo {
+      position: sticky;
+      top: 2rem;
+    }
+    .ipa-sinais__fecho,
+    .ipa-sinais__botao {
+      grid-column: 1 / -1;
+    }
+    .ipa-felipe__grade {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4rem;
+    }
+    .ipa-dia__grade {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+    .ipa-dia__cartao {
+      padding: 5.5rem 2rem 2rem;
+    }
+    .ipa-dobrar__grade {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .ipa-garantia {
+      padding-block: 6rem;
+    }
+    .ipa-garantia__grade {
+      grid-template-columns: auto 1fr;
+      gap: 4rem;
+    }
+    .ipa-garantia__selo {
+      width: 11rem;
+      height: 11rem;
+    }
+    .ipa-garantia__selo .ipa-icone {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+    .ipa-garantia__titulo {
+      max-width: 18ch;
+    }
+    .ipa-garantia__resposta {
+      max-width: none;
+    }
+    .ipa-faq__grade {
+      grid-template-columns: 22rem 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .ipa-oferta__cartao {
+      padding: 2.75rem 2.5rem 2.25rem;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    /* "safe": centraliza só quando os cards cabem; se passarem da tela, a
+       faixa começa na esquerda e rola (sem cortar o primeiro card). */
+    .ipa-marcas__faixa {
+      justify-content: safe center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ipa-botao,
+    .ipa-marca__link,
+    .ipa-progresso__cheio,
+    .ipa-faq__sinal {
+      transition: none;
+    }
+  }
+
+  /* ---- Marcador do que ainda falta confirmar (sai antes de publicar) ------- */
+  .ipa-pendente {
+    display: inline;
+    background: #ffe36e;
+    color: #1e1e1e;
+    font-weight: 700;
+    padding: 0.05em 0.35em;
+    border-radius: 3px;
+    outline: 2px dashed #b8860b;
+    outline-offset: 1px;
+  }
+  .ipa-oferta__precos {
+    gap: 0.6rem;
+  }
+  .ipa-oferta__valor .ipa-pendente {
+    font-size: 0.55em;
+    letter-spacing: 0;
+  }
+  .ipa-oferta__aviso {
+    text-align: center;
+    font-size: 0.88rem;
+  }
+  /* Sem checkout definido: botão no lugar, apagado e sem clique. */
+  .ipa [data-sem-checkout] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+  }
+</style>
+
+<script>
+  // Prints das marcas: o toque amplia a foto (não sai da página). Igual à Imersão.
+  const zoom = document.querySelector('.ipa-zoom') as HTMLDialogElement | null;
+  const zoomImg = zoom?.querySelector('.ipa-zoom__img') as HTMLImageElement | null;
+  if (zoom && zoomImg && typeof zoom.showModal === 'function') {
+    document.querySelectorAll('[data-ampliar]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const img = card.querySelector('img');
+        if (!img) return;
+        const maior = (img.getAttribute('srcset') || '').split(',').pop()?.trim().split(' ')[0];
+        zoomImg.src = maior || img.currentSrc || img.src;
+        zoomImg.alt = img.alt;
+        zoom.showModal();
+      });
+    });
+    zoom.addEventListener('click', () => zoom.close());
+  }
+</script>
