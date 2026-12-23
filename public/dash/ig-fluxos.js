@@ -26,14 +26,14 @@
   .igf-vazio{padding:40px;text-align:center;color:var(--apagado);border:1px dashed var(--fio);border-radius:12px}
   .igf-ed{display:grid;grid-template-rows:auto 1fr;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--fio);border-radius:14px;overflow:hidden;background:var(--etiqueta)}
   .igf-cab{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--fio);flex-wrap:wrap}
-  .igf-cab input.igf-nome{font:inherit;font-weight:700;font-size:15px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 6px;min-width:260px;color:var(--tinta)}
+  .igf-cab input.igf-nome{font:inherit;font-weight:700;font-size:15px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 6px;flex:1;min-width:220px;max-width:440px;color:var(--tinta)}
   .igf-cab input.igf-nome:hover,.igf-cab input.igf-nome:focus{border-color:var(--fio);background:#fff}
   .igf-salvo{font-size:12px;color:var(--apagado)}
-  .igf-corpo{display:grid;grid-template-columns:200px 1fr 330px;min-height:0}
+  .igf-corpo{display:grid;grid-template-columns:184px 1fr 320px;min-height:0}
   .igf-paleta{border-right:1px solid var(--fio);padding:14px;overflow:auto}
   .igf-paleta h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--apagado);margin:14px 0 8px;font-weight:500}
   .igf-paleta h3:first-child{margin-top:0}
-  .igf-item{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:10px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;font-size:13px;background:none;width:100%;text-align:left;color:var(--tinta);font-family:inherit}
+  .igf-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;font-size:13px;background:none;width:100%;text-align:left;color:var(--tinta);font-family:inherit}
   .igf-item:hover{background:var(--papel);border-color:var(--fio)}
   .igf-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;flex:none;color:#fff}
   .igf-ic.gat{background:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3))}
@@ -150,7 +150,7 @@
     try { d = await E.ctx.fetchJson('/api/ig/fluxos'); } catch { el.innerHTML = '<div class="igf-vazio">Não foi possível carregar os fluxos. Recarregue a página.</div>'; return; }
     const fl = d.fluxos || [];
     const sit = (f) => (f.situacao === 'ativo' ? '<span class="igf-tag on">Ativo</span>' : f.situacao === 'pausado' ? '<span class="igf-tag">Pausado</span>' : '<span class="igf-tag">Rascunho</span>');
-    el.innerHTML = `<div class="igf-topo"><h2>Automação do Instagram <span class="igf-tag">@felipesantosae</span></h2><span class="igf-sp"></span><button class="igf-bt pri" id="igf-novo">+ Novo fluxo</button></div>
+    el.innerHTML = `<div class="igf-topo"><span class="igf-tag">Fluxos</span><span class="igf-sp"></span><button class="igf-bt pri" id="igf-novo">+ Novo fluxo</button></div>
       <div class="igf-lista">${fl.length ? fl.map((f) => `<div class="igf-linha" data-id="${f.id}" role="button" tabindex="0"><span class="igf-ic gat">💬</span><div style="flex:1"><b>${esc(f.nome)}</b><small>${esc(GATILHO_NOME[f.gatilho?.gatilho] || 'Sem gatilho')}${(f.gatilho?.palavras || []).length ? ' · ' + esc(f.gatilho.palavras.join(', ')) : ''}</small></div>${f.mudancas_nao_publicadas ? '<span class="igf-tag alerta">Mudanças não publicadas</span>' : ''}${f.pendencias ? `<span class="igf-tag alerta">${f.pendencias} pendência${f.pendencias > 1 ? 's' : ''}</span>` : ''}${sit(f)}</div>`).join('') : '<div class="igf-vazio">Nenhum fluxo ainda. Crie o primeiro para responder comentários e mensagens do Instagram sozinho.</div>'}</div>`;
     el.querySelector('#igf-novo').onclick = async () => {
       try { const r = await E.ctx.postJson('/api/ig/fluxos', { acao: 'criar', nome: 'Novo fluxo' }); ir(r.fluxo.id); } catch (e) { alert(e.mensagemUsuario || e.message); }
@@ -167,17 +167,20 @@
       E.fluxo = d.fluxo; E.vista = 'editor'; E.sel = null; E.estado = '';
       E.numeros = null;
       E.ctx.fetchJson(`/api/ig/numeros?id=${id}&dias=30`).then((n) => { E.numeros = n; desenharQuadro(); }).catch(() => {});
-      ajustarZoom();
+      E.enquadrar = true;
       desenharEditor();
     } catch { raiz().innerHTML = '<div class="igf-vazio">Não foi possível abrir o fluxo. <a href="#ig-fluxos">Voltar</a></div>'; }
   }
 
+  // Enquadra todos os cartões no quadro visível (precisa do quadro já desenhado).
   function ajustarZoom() {
     const ns = E.fluxo.rascunho.nos;
-    const maxX = Math.max(600, ...ns.map((n) => n.x + 260));
-    const larg = Math.max(500, (raiz().clientWidth || 1200) - 560);
-    E.z = Math.max(0.45, Math.min(0.9, larg / (maxX + 40)));
-    E.px = 20; E.py = 50;
+    const q = raiz().querySelector('#igf-quadro');
+    const larg = q ? q.clientWidth : 800, alt = q ? q.clientHeight : 560;
+    const minX = Math.min(...ns.map((n) => n.x)), maxX = Math.max(...ns.map((n) => n.x + 256));
+    const minY = Math.min(...ns.map((n) => n.y)), maxY = Math.max(...ns.map((n) => n.y + 190));
+    E.z = Math.max(0.5, Math.min(1, (larg - 60) / (maxX - minX + 40), (alt - 90) / (maxY - minY + 60)));
+    E.px = 30 - minX * E.z; E.py = 30 - minY * E.z;
   }
 
   const g = () => E.fluxo.rascunho;
@@ -213,6 +216,7 @@
     $('#igf-zm').onclick = () => { E.z = Math.max(0.35, E.z - 0.1); desenharQuadro(); };
     $('#igf-zc').onclick = () => { ajustarZoom(); desenharQuadro(); };
     ligarArrasto();
+    if (E.enquadrar) { ajustarZoom(); E.enquadrar = false; }
     desenharQuadro();
     painel();
   }
