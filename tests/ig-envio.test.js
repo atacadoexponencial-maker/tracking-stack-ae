@@ -46,7 +46,7 @@ test('CA-S18-06: resposta privada dentro de 7 dias chama a API com o id do comen
   const r = await respostaPrivada(env, { comentarioId: 'c1', comentadoEm: AGORA - 6 * DIA, mensagem: { texto: 'Oi!' } }, AGORA);
   assert.equal(r.status, 'enviado');
   assert.equal(chamadas.length, 1);
-  assert.match(chamadas[0].url, /\/999\/messages$/);
+  assert.match(chamadas[0].url, /\/me\/messages$/);
   assert.equal(chamadas[0].headers.Authorization, 'Bearer tok-pagina');
   assert.deepEqual(chamadas[0].corpo, { recipient: { comment_id: 'c1' }, message: { text: 'Oi!' } });
   const [e] = envios();

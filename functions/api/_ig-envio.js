@@ -11,6 +11,9 @@
 // - texto até 1.000 bytes; até 3 botões; até 13 respostas rápidas de 20 caracteres;
 // - 750 respostas a comentários por hora por conta (acima disso, fila).
 //
+// Endpoint: `me/messages` com o token da página. Testado em 22/12/2026 com
+// envio real: `<id da conta>/messages` devolve "usuário não encontrado".
+//
 // Nenhum token vai para registro ou log.
 //
 // Prefixo "_": o Cloudflare Pages não transforma o arquivo em rota.
@@ -94,7 +97,7 @@ export async function respostaPrivada(env, { comentarioId, comentadoEm, mensagem
   if ((n?.n || 0) >= LIMITES.porHora) {
     return registrar(env, { ...base, status: 'fila', motivo: 'limite de 750 por hora', pedido: JSON.stringify({ comentarioId, comentadoEm, mensagem }) }, t);
   }
-  return enviar(env, base, `${env.IG_CONTA_ID}/messages`, { recipient: { comment_id: base.alvo }, message: msg }, t);
+  return enviar(env, base, 'me/messages', { recipient: { comment_id: base.alvo }, message: msg }, t);
 }
 
 /** Direct para uma pessoa: { pessoaId, ultimaMensagemEm (unix), mensagem }. */
@@ -107,7 +110,7 @@ export async function mandarDirect(env, { pessoaId, ultimaMensagemEm, mensagem }
   }
   const { msg, motivo } = mensagemOuMotivo(mensagem);
   if (motivo) return registrar(env, { ...base, status: 'recusado', motivo }, t);
-  return enviar(env, base, `${env.IG_CONTA_ID}/messages`, { recipient: { id: base.alvo }, message: msg }, t);
+  return enviar(env, base, 'me/messages', { recipient: { id: base.alvo }, message: msg }, t);
 }
 
 /** Resposta pública no comentário, sorteando uma das variações. */
