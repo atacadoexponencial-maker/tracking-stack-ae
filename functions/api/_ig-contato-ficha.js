@@ -71,9 +71,16 @@ export async function enviarFluxo(env, { id, fluxo_id: fluxoId }, t = agora()) {
   if (!e.pode) throw new ErroContato(e.motivo, 409);
   const fluxo = (await fluxosAtivos(env)).find((f) => f.id === Number(fluxoId));
   if (!fluxo) throw new ErroContato('Escolha um fluxo ativo. Fluxos em rascunho ou pausados não podem ser enviados.', 409);
-  const ini = fluxo.grafo.nos.find((n) => n.tipo === 'gatilho');
   const ctx = e.como === 'privada' ? { desde: t, manual: true, comentarioId: e.comentarioId, comentadoEm: e.comentadoEm } : { desde: t, manual: true };
-  await andar(env, fluxo, c.pessoa_id, ini.id, ctx, t, { entrou: true });
+  const r = await iniciarManual(env, fluxo, c.pessoa_id, ctx, t);
+  return { ok: true, como: e.como, enviados: r.enviados };
+}
+
+/** Põe a pessoa no fluxo desde o gatilho e confere se algo saiu (usado também em Comentários, S21). */
+export async function iniciarManual(env, fluxo, pessoaId, ctx, t = agora()) {
+  const ini = fluxo.grafo.nos.find((n) => n.tipo === 'gatilho');
+  await andar(env, fluxo, pessoaId, ini.id, ctx, t, { entrou: true });
+  const c = { pessoa_id: pessoaId };
   const falhas = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM ig_fluxo_passos WHERE fluxo_id = ? AND pessoa_id = ? AND em >= ? AND resultado IN ('recusado', 'erro')",
   ).bind(fluxo.id, c.pessoa_id, t).first();
@@ -81,7 +88,7 @@ export async function enviarFluxo(env, { id, fluxo_id: fluxoId }, t = agora()) {
     "SELECT COUNT(*) AS n FROM ig_fluxo_passos WHERE fluxo_id = ? AND pessoa_id = ? AND em >= ? AND resultado = 'enviado'",
   ).bind(fluxo.id, c.pessoa_id, t).first();
   if (!enviados?.n && falhas?.n) throw new ErroContato('A Meta recusou a mensagem. Veja se a pessoa ainda está dentro do prazo e tente de novo.', 502);
-  return { ok: true, como: e.como, enviados: enviados?.n || 0 };
+  return { enviados: enviados?.n || 0 };
 }
 
 export async function etiquetas(env, { id, colocar = [], tirar = [] }, t = agora()) {

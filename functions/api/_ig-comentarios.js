@@ -7,6 +7,9 @@
 //
 // Prefixo "_": o Cloudflare Pages não transforma o arquivo em rota.
 import { GRAPH, respostaPublica, respostaPrivada, LIMITES } from './_ig-envio.js';
+import { fluxosAtivos } from './_ig-fluxos.js';
+import { contato } from './_ig-contatos.js';
+import { iniciarManual, ErroContato } from './_ig-contato-ficha.js';
 
 const agora = () => Math.floor(Date.now() / 1000);
 
@@ -100,6 +103,28 @@ export async function responderDirect(env, { id, texto }, t = agora()) {
   const c = await comentario(env, id);
   const r = await respostaPrivada(env, { comentarioId: c.id, comentadoEm: c.recebido_em, mensagem: { texto: textoOk(texto) } }, t);
   if (r.status !== 'enviado' && r.status !== 'fila') throw new ErroComentario(`Não foi enviada: ${r.motivo || 'erro da Meta'}.`, r.status === 'recusado' ? 409 : 502);
+  await marcarRespondido(env, c.id, t);
+  return { ok: true };
+}
+
+/** Responde o comentário com um fluxo ativo, como se ele tivesse disparado o gatilho. */
+export async function responderComFluxo(env, { id, fluxo_id: fluxoId }, t = agora()) {
+  const c = await comentario(env, id);
+  if (c.pai_id) throw new ErroComentario('Resposta a outro comentário não recebe fluxo.', 409);
+  if (t - c.recebido_em >= LIMITES.diasComentario * 86400) throw new ErroComentario('Comentário com mais de 7 dias: a Meta não deixa mais responder no direct.', 409);
+  const ja = await env.DB.prepare("SELECT 1 FROM ig_envios WHERE tipo = 'privada' AND alvo = ? AND status IN ('enviado', 'fila') LIMIT 1").bind(c.id).first();
+  if (ja) throw new ErroComentario('Este comentário já recebeu uma mensagem no direct.', 409);
+  const p = await contato(env, c.pessoa_id);
+  if (p?.pausado) throw new ErroComentario('A conversa desta pessoa está com a equipe. Devolva para a automação em Contatos antes.', 409);
+  const fluxo = (await fluxosAtivos(env)).find((f) => f.id === Number(fluxoId));
+  if (!fluxo) throw new ErroComentario('Escolha um fluxo ativo. Rascunhos e pausados não podem ser enviados.', 409);
+  try {
+    await iniciarManual(env, fluxo, c.pessoa_id, { desde: t, manual: true, comentarioId: c.id, comentadoEm: c.recebido_em }, t);
+  } catch (e) {
+    if (e instanceof ErroContato) throw new ErroComentario(e.message, e.status);
+    throw e;
+  }
+  await marcarFunil(env, c.id, fluxo.id);
   await marcarRespondido(env, c.id, t);
   return { ok: true };
 }
