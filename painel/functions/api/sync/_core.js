@@ -1,23 +1,14 @@
-// Núcleo do sync Windsor → D1 (issues 88–92).
+// Núcleo do sync do painel → D1 (issues 88–92; fontes diretas na S17).
 // Cada fonte roda isolada por cliente: falha em uma não interrompe as outras;
 // toda execução registra uma linha em sync_log. Upsert idempotente — o cron
 // re-puxa os últimos dias para capturar ajustes retroativos de atribuição.
+// Desde a S17 (12/2026) Meta e GA4 vêm direto da fonte, sem Windsor; os
+// módulos devolvem as linhas com os nomes de campo que o Windsor usava.
+import { lerCampanhasMeta, lerCriativosMeta } from './_meta.js';
+import { lerGa4 } from './_ga4.js';
 
 const cents = (v) => Math.round(Number(v || 0) * 100);
 const int = (v) => Math.round(Number(v || 0));
-
-async function windsor(env, connector, fields, contas, de, ate) {
-  const url = `https://connectors.windsor.ai/${connector}` +
-    `?api_key=${encodeURIComponent(env.WINDSOR_API_KEY)}` +
-    `&date_from=${de}&date_to=${ate}` +
-    `&fields=${fields.join(',')}` +
-    `&select_accounts=${encodeURIComponent(contas)}`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`Windsor ${connector} HTTP ${r.status}: ${(await r.text()).slice(0, 180)}`);
-  const corpo = await r.json();
-  if (!Array.isArray(corpo.data)) throw new Error(`Windsor ${connector}: resposta sem data[]`);
-  return corpo.data;
-}
 
 async function upsert(db, sql, linhas, bind) {
   if (!linhas.length) return 0;
@@ -60,9 +51,7 @@ export async function sincronizarCliente(env, cliente, de, ate) {
 
   if (cliente.meta_account_id) {
     resultados.push(await rodarFonte(env, cliente, 'meta', async () => {
-      const dados = await windsor(env, 'facebook',
-        ['date', 'campaign_id', 'campaign', 'spend', 'impressions', 'clicks', 'actions_purchase', 'action_values_purchase'],
-        cliente.meta_account_id, de, ate);
+      const dados = await lerCampanhasMeta(env, cliente.meta_account_id, de, ate);
       const linhas = dados.filter((d) => d.campaign_id);
       return upsert(env.DB, SQL_ADS, linhas, (d) => [
         cliente.id, 'meta', d.date, String(d.campaign_id), d.campaign || '',
@@ -71,9 +60,7 @@ export async function sincronizarCliente(env, cliente, de, ate) {
     }));
 
     resultados.push(await rodarFonte(env, cliente, 'criativos', async () => {
-      const dados = await windsor(env, 'facebook',
-        ['date', 'ad_id', 'ad_name', 'thumbnail_url', 'spend', 'reach', 'frequency', 'impressions', 'clicks', 'actions_purchase', 'action_values_purchase'],
-        cliente.meta_account_id, de, ate);
+      const dados = await lerCriativosMeta(env, cliente.meta_account_id, de, ate);
       const linhas = dados.filter((d) => d.ad_id);
       return upsert(env.DB,
         `INSERT INTO criativos_diario (cliente_id, data, ad_id, ad_nome, thumbnail_url, gasto_cents, alcance, frequencia, impressoes, cliques, pedidos, receita_cents)
@@ -90,24 +77,15 @@ export async function sincronizarCliente(env, cliente, de, ate) {
     }));
   }
 
-  if (cliente.gads_customer_id) {
-    resultados.push(await rodarFonte(env, cliente, 'google', async () => {
-      const dados = await windsor(env, 'google_ads',
-        ['date', 'campaign_id', 'campaign', 'spend', 'impressions', 'clicks', 'conversions', 'conversion_value'],
-        cliente.gads_customer_id, de, ate);
-      const linhas = dados.filter((d) => d.campaign_id);
-      return upsert(env.DB, SQL_ADS, linhas, (d) => [
-        cliente.id, 'google', d.date, String(d.campaign_id), d.campaign || '',
-        cents(d.spend), int(d.impressions), int(d.clicks), Number(d.conversions || 0), cents(d.conversion_value),
-      ]);
-    }));
-  }
+  // Google Ads saiu junto com o Windsor (S17): nenhum cliente usa. Se voltar,
+  // entra por spec própria pela API do Google Ads.
 
   if (cliente.ga4_property_id) {
     resultados.push(await rodarFonte(env, cliente, 'ga4', async () => {
-      const dados = await windsor(env, 'googleanalytics4',
-        ['date', 'session_default_channel_group', 'source', 'medium', 'sessions', 'totalusers', 'newusers', 'engaged_sessions', 'transactions', 'totalrevenue'],
-        cliente.ga4_property_id, de, ate);
+      const dados = await lerGa4(env, cliente.ga4_property_id,
+        { date: 'date', session_default_channel_group: 'sessionDefaultChannelGroup', source: 'sessionSource', medium: 'sessionMedium' },
+        { sessions: 'sessions', totalusers: 'totalUsers', newusers: 'newUsers', engaged_sessions: 'engagedSessions', transactions: 'transactions', totalrevenue: 'totalRevenue' },
+        de, ate);
       return upsert(env.DB,
         `INSERT INTO ga4_diario (cliente_id, data, canal, origem, midia, sessoes, usuarios, novos_usuarios, sessoes_engajadas, pedidos, receita_cents)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -121,9 +99,10 @@ export async function sincronizarCliente(env, cliente, de, ate) {
     }));
 
     resultados.push(await rodarFonte(env, cliente, 'funil', async () => {
-      const dados = await windsor(env, 'googleanalytics4',
-        ['date', 'sessions', 'add_to_carts', 'checkouts', 'transactions', 'totalusers', 'newusers', 'engaged_sessions', 'totalrevenue'],
-        cliente.ga4_property_id, de, ate);
+      const dados = await lerGa4(env, cliente.ga4_property_id,
+        { date: 'date' },
+        { sessions: 'sessions', add_to_carts: 'addToCarts', checkouts: 'checkouts', transactions: 'transactions', totalusers: 'totalUsers', newusers: 'newUsers', engaged_sessions: 'engagedSessions', totalrevenue: 'totalRevenue' },
+        de, ate);
       return upsert(env.DB,
         `INSERT INTO ga4_funil (cliente_id, data, sessoes, carrinho, checkout, pedidos, usuarios, novos_usuarios, sessoes_engajadas, receita_cents)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -138,9 +117,10 @@ export async function sincronizarCliente(env, cliente, de, ate) {
     }));
 
     resultados.push(await rodarFonte(env, cliente, 'produtos', async () => {
-      const dados = await windsor(env, 'googleanalytics4',
-        ['date', 'item_name', 'item_revenue', 'items_purchased'],
-        cliente.ga4_property_id, de, ate);
+      const dados = await lerGa4(env, cliente.ga4_property_id,
+        { date: 'date', item_name: 'itemName' },
+        { item_revenue: 'itemRevenue', items_purchased: 'itemsPurchased' },
+        de, ate);
       const linhas = dados.filter((d) => d.item_name);
       return upsert(env.DB,
         `INSERT INTO ga4_produtos (cliente_id, data, produto, receita_cents, pedidos)
