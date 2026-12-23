@@ -10,6 +10,7 @@
 // Nada do corpo vai para log: ele traz id e texto de pessoas.
 
 import { assinaturaValida, itensDoCorpo, gravarItens } from '../_ig-webhook.js';
+import { processarPendentes } from '../_ig-motor.js';
 
 const json = (dados, status = 200) => Response.json(dados, { status });
 
@@ -22,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   return new Response('Forbidden', { status: 403 });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const corpo = await request.text();
   if (!(await assinaturaValida(corpo, request.headers.get('x-hub-signature-256') || '', env.META_APP_SECRET))) {
     // Só booleanos: nada do valor recebido nem do esperado.
@@ -33,6 +34,11 @@ export async function onRequestPost({ request, env }) {
   try { dados = JSON.parse(corpo); } catch { return json({ ok: true, ignorado: 'corpo inválido' }); }
   try {
     const novos = await gravarItens(env, itensDoCorpo(dados));
+    // O motor (S18-05) roda depois da resposta: a Meta não espera o envio.
+    if (novos) {
+      const tarefa = processarPendentes(env).catch((e) => console.error('instagram: motor:', e?.message));
+      if (typeof waitUntil === 'function') waitUntil(tarefa); else await tarefa;
+    }
     return json({ ok: true, novos });
   } catch (e) {
     console.error('instagram: falha ao gravar:', e?.message);
