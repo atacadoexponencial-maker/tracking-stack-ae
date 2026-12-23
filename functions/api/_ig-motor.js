@@ -24,6 +24,7 @@
 import { fluxosAtivos, chave, segundosDe } from './_ig-fluxos.js';
 import { respostaPrivada, mandarDirect, respostaPublica, reagir } from './_ig-envio.js';
 import { linkRastreado, clicouNoFluxo } from './_ig-links.js';
+import { registrarComentario, marcarRespondido, marcarFunil } from './_ig-comentarios.js';
 import { registrarInteracao, contato, mudarEtiquetas, gravarCampo, conferirSeguidor } from './_ig-contatos.js';
 import { padronizarTelefone } from '../_telefone.js';
 
@@ -45,6 +46,8 @@ export function interpretar(linha) {
   if (linha.campo === 'comments') {
     const v = e?.value || {};
     if (!v.id || !v.from?.id || v.from.id === conta) return { tipo: 'ignorar' };
+    // Resposta ao comentário de outra pessoa não dispara funil (S20).
+    if (v.parent_id) return { tipo: 'ignorar' };
     return { tipo: 'comentario', pessoaId: String(v.from.id), usuario: v.from.username || null, texto: v.text || '', comentarioId: String(v.id), midiaId: v.media?.id ? String(v.media.id) : null, midiaOriginal: v.media?.original_media_id ? String(v.media.original_media_id) : null, em: linha.recebido_em };
   }
   if (linha.campo !== 'messaging') return { tipo: 'ignorar' };
@@ -110,7 +113,9 @@ async function enviarMensagem(env, fluxo, no, pessoaId, ctx, mensagem, t) {
   const janela = c?.ultima_mensagem_em && t - c.ultima_mensagem_em <= 24 * 3600;
   if (!janela && ctx.comentarioId && !ctx.privadaUsada) {
     ctx.privadaUsada = true;
-    return respostaPrivada(env, { comentarioId: ctx.comentarioId, comentadoEm: ctx.comentadoEm, mensagem }, t);
+    const r = await respostaPrivada(env, { comentarioId: ctx.comentarioId, comentadoEm: ctx.comentadoEm, mensagem }, t);
+    if (r.status === 'enviado') await marcarRespondido(env, ctx.comentarioId, t);
+    return r;
   }
   return mandarDirect(env, { pessoaId, ultimaMensagemEm: c?.ultima_mensagem_em, mensagem }, t);
 }
@@ -249,6 +254,7 @@ async function tratarDado(env, ev, fluxos, t) {
 export async function processarLinha(env, linha, t = agora()) {
   const pego = await env.DB.prepare('UPDATE ig_eventos SET processado_em = ? WHERE chave = ? AND processado_em IS NULL').bind(t, linha.chave).run();
   if (!pego.meta.changes) return 'ja_processado';
+  if (linha.campo === 'comments') await registrarComentario(env, linha);
   const ev = interpretar(linha);
   if (ev.tipo === 'ignorar') return 'ignorado';
   const antes = await contato(env, ev.pessoaId);
@@ -262,6 +268,7 @@ export async function processarLinha(env, linha, t = agora()) {
   if (!fluxo) return 'sem_fluxo';
   const ctx = ev.tipo === 'comentario' ? { comentarioId: ev.comentarioId, comentadoEm: ev.em, desde: t } : { desde: t };
   const ini = fluxo.grafo.nos.find((n) => n.tipo === 'gatilho');
+  if (ev.tipo === 'comentario') await marcarFunil(env, ev.comentarioId, fluxo.id);
   // Coração automático na resposta a story (opção do gatilho).
   if (ev.tipo === 'story_resposta' && ini.dados?.coracao && ev.mid) {
     await reagir(env, { pessoaId: ev.pessoaId, mensagemId: ev.mid, ultimaMensagemEm: ev.em }, t);

@@ -15,7 +15,7 @@ import * as ir from '../functions/ir/[codigo].js';
 import * as posts from '../functions/api/ig/posts.js';
 
 const mig = (n) => readFileSync(new URL(`../migrations/${n}`, import.meta.url), 'utf8');
-const MIGS = ['0020_crm_bridge.sql', '0075_ig_eventos.sql', '0076_ig_envios.sql', '0077_ig_contatos.sql', '0078_ig_fluxos.sql', '0079_ig_fluxo_pessoas.sql', '0080_ig_links.sql'];
+const MIGS = ['0020_crm_bridge.sql', '0075_ig_eventos.sql', '0076_ig_envios.sql', '0077_ig_contatos.sql', '0078_ig_fluxos.sql', '0079_ig_fluxo_pessoas.sql', '0080_ig_links.sql', '0081_ig_comentarios.sql'];
 const CONTA = '999';
 const T = 1798000000;
 
