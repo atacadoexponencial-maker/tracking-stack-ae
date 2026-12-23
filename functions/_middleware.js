@@ -24,6 +24,7 @@ export async function onRequest(context) {
     // clicar num link de disparo não é visitar o site. A contagem de cliques
     // vive em short_link_clicks, não nas sessões.
     && !url.pathname.startsWith('/links')
+    && !url.pathname.startsWith('/ir/')
     // Mesma regra para os dois redirecionadores de grupo de WhatsApp: são
     // destino de botão de template do WhatsApp e só respondem 302 para fora.
     // Quem clica já é lead (ou já comprou); a visita não existe. Medido em

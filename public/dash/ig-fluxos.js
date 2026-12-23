@@ -97,6 +97,7 @@
     equipe: { ic: '👤', cls: 'acao', sub: 'Ação', titulo: 'Passar para a equipe' },
     esperar: { ic: '⏱', cls: 'esp', sub: 'Esperar', titulo: 'Esperar' },
     segue: { ic: '?', cls: 'cond', sub: 'Decidir', titulo: 'Segue o perfil?' },
+    clicou: { ic: '?', cls: 'cond', sub: 'Decidir', titulo: 'Clicou no link?' },
     tem_etiqueta: { ic: '?', cls: 'cond', sub: 'Decidir', titulo: 'Tem a etiqueta?' },
     fim: { ic: '■', cls: 'esp', sub: 'Fim', titulo: 'Encerrar' },
   };
@@ -104,25 +105,30 @@
   const PALETA = [
     ['Quando', [['gatilho:comentario', '💬', 'gat', 'Comentou no post'], ['gatilho:dm_palavra', '✉️', 'gat', 'Palavra no direct'], ['gatilho:story_resposta', '◎', 'gat', 'Respondeu story'], ['gatilho:story_mencao', '@', 'gat', 'Menção em story'], ['gatilho:boas_vindas', '👋', 'gat', 'Boas-vindas']]],
     ['Fazer', [['direct', '➤', 'msg', 'Mandar direct'], ['resposta_publica', '↩', 'msg', 'Responder comentário'], ['pedir_dado', '✎', 'msg', 'Pedir e-mail ou telefone'], ['etiqueta', '#', 'acao', 'Colocar etiqueta'], ['equipe', '👤', 'acao', 'Passar para a equipe']]],
-    ['Decidir', [['segue', '?', 'cond', 'Segue o perfil?'], ['tem_etiqueta', '?', 'cond', 'Tem a etiqueta?'], ['esperar', '⏱', 'esp', 'Esperar'], ['fim', '■', 'esp', 'Encerrar']]],
+    ['Decidir', [['segue', '?', 'cond', 'Segue o perfil?'], ['clicou', '?', 'cond', 'Clicou no link?'], ['tem_etiqueta', '?', 'cond', 'Tem a etiqueta?'], ['esperar', '⏱', 'esp', 'Esperar'], ['fim', '■', 'esp', 'Encerrar']]],
   ];
   const DADOS_NOVOS = {
     direct: () => ({ texto: '', botoes: [] }), resposta_publica: () => ({ variacoes: ['Te mandei no direct! 💌'] }),
     pedir_dado: () => ({ campo: 'email', pergunta: 'Qual é o seu melhor e-mail?' }), etiqueta: () => ({ colocar: [], tirar: [] }),
-    esperar: () => ({ minutos: 60 }), tem_etiqueta: () => ({ etiqueta: '' }), equipe: () => ({}), segue: () => ({}), fim: () => ({}),
+    esperar: () => ({ segundos: 600 }), tem_etiqueta: () => ({ etiqueta: '' }), equipe: () => ({}), segue: () => ({}), clicou: () => ({}), fim: () => ({}),
   };
   const NOME_SAIDA = { proximo: 'próximo', sim: 'sim', nao: 'não', recebido: 'respondeu' };
 
   // Mesmas saídas do servidor (_ig-fluxos.js TIPOS). Só para desenhar; quem decide é o servidor.
   function saidas(n) {
     const d = n.dados || {};
-    if (n.tipo === 'direct') return ['proximo', ...(d.botoes || []).map((b, i) => (b.url ? null : `botao:${i}`)).filter(Boolean)];
-    if (n.tipo === 'segue' || n.tipo === 'tem_etiqueta') return ['sim', 'nao'];
+    if (n.tipo === 'direct') return ['proximo', ...(d.botoes || []).map((b, i) => (b.url ? `link:${i}` : `botao:${i}`))];
+    if (n.tipo === 'segue' || n.tipo === 'tem_etiqueta' || n.tipo === 'clicou') return ['sim', 'nao'];
     if (n.tipo === 'pedir_dado') return ['recebido'];
     if (n.tipo === 'equipe' || n.tipo === 'fim') return [];
     return ['proximo'];
   }
-  const nomeSaida = (n, s) => (s.startsWith('botao:') ? `botão "${((n.dados.botoes || [])[Number(s.slice(6))] || {}).titulo || '?'}"` : NOME_SAIDA[s] || s);
+  const nomeSaida = (n, s) => (s.startsWith('botao:') ? `botão "${((n.dados.botoes || [])[Number(s.slice(6))] || {}).titulo || '?'}"`
+    : s.startsWith('link:') ? `abriu "${((n.dados.botoes || [])[Number(s.slice(5))] || {}).titulo || '?'}"` : NOME_SAIDA[s] || s);
+  // Mesma regra do servidor (segundosDe em _ig-fluxos.js).
+  const segundosDe = (d) => (d.segundos !== undefined && d.segundos !== null && d.segundos !== '' ? Number(d.segundos) : Number(d.minutos) * 60);
+  const tempoTexto = (s) => (s >= 3600 && s % 3600 === 0 ? `${s / 3600} hora${s > 3600 ? 's' : ''}` : s >= 60 && s % 60 === 0 ? `${s / 60} minuto${s > 60 ? 's' : ''}` : `${s} segundo${s === 1 ? '' : 's'}`);
+  const comNome = (t) => String(t || '').split('{nome}').join('Ana');
 
   const E = { vista: 'lista', fluxo: null, sel: null, z: 0.7, px: 20, py: 40, aba: 'editar', salvando: null, estado: '', numeros: null, ctx: null, erro: '' };
 
@@ -227,13 +233,15 @@
     const { esc } = E.ctx; const d = n.dados || {};
     if (n.tipo === 'gatilho') {
       const pal = d.qualquer_comentario ? ['qualquer comentário'] : (d.palavras || []);
-      return `${esc(GATILHO_NOME[d.gatilho] || 'Escolha o gatilho')}${pal.length ? `<div class="igf-chips">${pal.map((p) => `<span class="igf-chip">${esc(p)}</span>`).join('')}</div>` : ''}`;
+      const post = d.gatilho === 'comentario' && d.midia && d.midia !== 'qualquer' ? `<div class="igf-ajuda">Só no post: ${esc(d.midia_legenda || d.midia)}</div>` : '';
+      return `${esc(GATILHO_NOME[d.gatilho] || 'Escolha o gatilho')}${pal.length ? `<div class="igf-chips">${pal.map((p) => `<span class="igf-chip">${esc(p)}</span>`).join('')}</div>` : ''}${post}${d.gatilho === 'story_resposta' && d.coracao ? '<div class="igf-ajuda">❤️ reage à resposta</div>' : ''}`;
     }
-    if (n.tipo === 'direct') return `<div class="igf-bolha">${esc(d.texto || 'Escreva a mensagem')}</div>${(d.botoes || []).map((b) => `<div class="igf-bz">${esc(b.titulo || 'Botão')}${b.url ? ' ↗' : ''}</div>`).join('')}`;
+    if (n.tipo === 'direct') return `${d.imagem ? `<img src="${esc(d.imagem)}" alt="" style="width:100%;border-radius:10px;margin-top:4px;display:block;max-height:140px;object-fit:cover">` : ''}<div class="igf-bolha">${esc(d.texto || 'Escreva a mensagem')}</div>${(d.botoes || []).map((b) => `<div class="igf-bz">${esc(b.titulo || 'Botão')}${b.url ? ' ↗' : ''}</div>`).join('')}`;
     if (n.tipo === 'resposta_publica') return `<div class="igf-bolha">${esc((d.variacoes || [])[0] || '')}</div>${(d.variacoes || []).length > 1 ? `<div class="igf-ajuda">${d.variacoes.length} variações sorteadas</div>` : ''}`;
     if (n.tipo === 'pedir_dado') return `<div class="igf-bolha">${esc(d.pergunta || '')}</div><div class="igf-ajuda">Guarda o ${d.campo === 'telefone' ? 'telefone' : 'e-mail'} no contato</div>`;
     if (n.tipo === 'etiqueta') return `<div class="igf-chips">${(d.colocar || []).map((p) => `<span class="igf-chip">+ ${esc(p)}</span>`).join('')}${(d.tirar || []).map((p) => `<span class="igf-chip">− ${esc(p)}</span>`).join('')}</div>`;
-    if (n.tipo === 'esperar') { const m = Number(d.minutos) || 0; return m >= 60 && m % 60 === 0 ? `${m / 60} hora${m > 60 ? 's' : ''}` : `${m} minutos`; }
+    if (n.tipo === 'esperar') return tempoTexto(segundosDe(d) || 0);
+    if (n.tipo === 'clicou') return 'Confere se a pessoa abriu algum link deste fluxo';
     if (n.tipo === 'segue') return 'Confere se a pessoa segue @felipesantosae';
     if (n.tipo === 'tem_etiqueta') return `Etiqueta: <b>${esc(d.etiqueta || '?')}</b>`;
     if (n.tipo === 'equipe') return 'Pausa a automação para alguém da equipe responder';
@@ -346,18 +354,22 @@
     if (n.tipo === 'gatilho') {
       h += `<label for="igf-g">Quando</label><select id="igf-g">${Object.entries(GATILHO_NOME).map(([k, v]) => `<option value="${k}" ${d.gatilho === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
       if (d.gatilho === 'comentario') {
-        h += `<label for="igf-midia">Em qual post (id do post, ou vazio para qualquer um)</label><input id="igf-midia" value="${esc(d.midia && d.midia !== 'qualquer' ? d.midia : '')}" placeholder="Qualquer post ou reels">`;
+        const tem = d.midia && d.midia !== 'qualquer';
+        h += `<label>Em qual post</label><div style="display:flex;gap:10px;align-items:center">${tem && d.midia_miniatura ? `<img src="${esc(d.midia_miniatura)}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover">` : ''}<div style="flex:1;font-size:12.5px">${tem ? esc(d.midia_legenda || 'Post escolhido') : 'Qualquer post ou reels'}</div></div>
+          <div style="display:flex;gap:6px;margin-top:6px"><button class="igf-bt" id="igf-posts">Escolher post</button>${tem ? '<button class="igf-bt" id="igf-qualquer">Qualquer post</button>' : ''}</div><div id="igf-lista-posts"></div>`;
         h += `<label><input type="checkbox" id="igf-qq" ${d.qualquer_comentario ? 'checked' : ''} style="width:auto;margin-right:6px">Responder qualquer comentário</label>`;
       }
       if (d.gatilho === 'comentario' || d.gatilho === 'dm_palavra' || d.gatilho === 'story_resposta') h += `<label for="igf-pal">Palavras-chave (separe por vírgula)</label><input id="igf-pal" value="${esc((d.palavras || []).join(', '))}" ${d.qualquer_comentario ? 'disabled' : ''}><div class="igf-ajuda">Sem diferença de maiúscula e acento. Vale a palavra inteira.${d.gatilho === 'story_resposta' ? ' Vazio: responde qualquer resposta a story.' : ''}</div>`;
       if (d.gatilho === 'comentario') h += '<div class="igf-nota">Cada comentário recebe uma resposta no direct, em até 7 dias.</div>';
+      if (d.gatilho === 'story_resposta') h += `<label><input type="checkbox" id="igf-cor" ${d.coracao ? 'checked' : ''} style="width:auto;margin-right:6px">Reagir com ❤️ à resposta</label>`;
       if (d.gatilho === 'boas_vindas') h += '<div class="igf-nota">Dispara só na primeira mensagem que a pessoa manda para o perfil.</div>';
     } else if (n.tipo === 'direct') {
-      h += `<label for="igf-t">Mensagem</label><textarea id="igf-t">${esc(d.texto || '')}</textarea><div class="igf-ajuda">Até 1.000 caracteres simples. Emojis contam mais.</div>`;
+      h += `<label>Imagem (opcional)</label>${d.imagem ? `<img src="${esc(d.imagem)}" alt="" style="width:100%;border-radius:10px;display:block;margin-bottom:6px">` : ''}<div style="display:flex;gap:6px"><label class="igf-bt" style="margin:0;display:inline-block;color:var(--tinta);font-weight:400">${d.imagem ? 'Trocar imagem' : 'Subir imagem'}<input type="file" id="igf-img" accept="image/png,image/jpeg" style="display:none"></label>${d.imagem ? '<button class="igf-bt" id="igf-imgx">Tirar imagem</button>' : ''}</div><div class="igf-ajuda" id="igf-img-aviso">JPG ou PNG até 1 MB. Com imagem, a mensagem vira um cartão: imagem, texto curto (até 80 caracteres) e botões.</div>`;
+      h += `<label for="igf-t">${d.imagem ? 'Legenda do cartão' : 'Mensagem'}</label><textarea id="igf-t">${esc(d.texto || '')}</textarea><div class="igf-ajuda">${d.imagem ? 'Até 80 caracteres.' : 'Até 1.000 caracteres simples. Emojis contam mais.'} Escreva {nome} para usar o primeiro nome da pessoa.</div>`;
       h += '<label>Botões (até 3)</label>';
-      (d.botoes || []).forEach((b, i) => { h += `<div class="igf-bl"><input data-bt="${i}" data-k="titulo" value="${esc(b.titulo || '')}" placeholder="Nome do botão"><input data-bt="${i}" data-k="url" value="${esc(b.url || '')}" placeholder="Link (opcional)"><button class="igf-bt" data-btx="${i}" aria-label="Tirar botão">×</button></div>`; });
+      (d.botoes || []).forEach((b, i) => { h += `<div class="igf-bl"><input data-bt="${i}" data-k="titulo" value="${esc(b.titulo || '')}" placeholder="Nome do botão"><input data-bt="${i}" data-k="url" value="${esc(b.url || '')}" placeholder="Link (opcional)"><button class="igf-bt" data-btx="${i}" aria-label="Tirar botão">×</button></div>${b.url ? `<div style="margin:-2px 0 8px"><input data-bt="${i}" data-k="etiqueta" value="${esc(b.etiqueta || '')}" placeholder="Etiqueta ao abrir o link (opcional)"></div>` : ''}`; });
       if ((d.botoes || []).length < 3) h += '<button class="igf-bt" id="igf-bmais">+ Botão</button>';
-      h += '<div class="igf-ajuda">Botão com link abre o site. Botão sem link continua o fluxo quando a pessoa toca.</div>';
+      h += '<div class="igf-ajuda">Botão com link abre o site e anota o clique. Botão sem link continua o fluxo quando a pessoa toca.</div>';
       h += '<div class="igf-nota">Regra da Meta: só dá para mandar até 24 horas depois da última mensagem da pessoa. Depois de um comentário, a primeira mensagem vai como resposta privada.</div>';
     } else if (n.tipo === 'resposta_publica') {
       h += `<label for="igf-v">Variações (uma por linha, uma é sorteada)</label><textarea id="igf-v">${esc((d.variacoes || []).join('\n'))}</textarea><div class="igf-ajuda">Só funciona em fluxos que começam por comentário.</div>`;
@@ -367,7 +379,8 @@
     } else if (n.tipo === 'etiqueta') {
       h += `<label for="igf-col">Colocar (separe por vírgula)</label><input id="igf-col" value="${esc((d.colocar || []).join(', '))}"><label for="igf-tir">Tirar</label><input id="igf-tir" value="${esc((d.tirar || []).join(', '))}">`;
     } else if (n.tipo === 'esperar') {
-      h += `<label for="igf-min">Esperar (minutos)</label><input id="igf-min" type="number" min="1" max="1380" value="${Number(d.minutos) || 60}"><div class="igf-ajuda">No máximo 23 horas, por causa da janela de 24 horas da Meta.</div>`;
+      const s = segundosDe(d) || 0; const un = s && s % 3600 === 0 ? 3600 : s && s % 60 === 0 ? 60 : 1;
+      h += `<label for="igf-min">Esperar</label><div style="display:flex;gap:6px"><input id="igf-min" type="number" min="1" value="${s / un || 1}" style="flex:1"><select id="igf-un" style="width:120px"><option value="1" ${un === 1 ? 'selected' : ''}>segundos</option><option value="60" ${un === 60 ? 'selected' : ''}>minutos</option><option value="3600" ${un === 3600 ? 'selected' : ''}>horas</option></select></div><div class="igf-ajuda">De 1 segundo a 23 horas, por causa da janela de 24 horas da Meta. Esperas curtas saem na hora certa; a partir de 1 minuto, podem atrasar até 1 minuto.</div>`;
     } else if (n.tipo === 'tem_etiqueta') {
       h += `<label for="igf-et">Etiqueta</label><input id="igf-et" value="${esc(d.etiqueta || '')}">`;
     }
@@ -393,22 +406,22 @@
     const mudou = (redesenhar = false) => { desenharQuadro(); if (redesenhar) painel(); salvar(); };
     const on = (s, fn, ev = 'change') => { const el = q(s); if (el) el.addEventListener(ev, fn); };
     on('#igf-g', (e) => { d.gatilho = e.target.value; mudou(true); });
-    on('#igf-midia', (e) => { d.midia = e.target.value.trim() || 'qualquer'; mudou(); });
     on('#igf-qq', (e) => { d.qualquer_comentario = e.target.checked; mudou(true); });
     on('#igf-pal', (e) => { d.palavras = lista2(e.target.value); mudou(); });
     on('#igf-t', (e) => { d.texto = e.target.value; mudou(); });
     on('#igf-t', (e) => { d.texto = e.target.value; desenharQuadro(); }, 'input');
     p.querySelectorAll('[data-bt]').forEach((el) => el.addEventListener('change', () => {
       const b = d.botoes[Number(el.dataset.bt)]; const v = el.value.trim();
-      if (el.dataset.k === 'url') { if (v) b.url = v; else delete b.url; } else b.titulo = v;
+      if (el.dataset.k === 'url') { if (v) b.url = v; else { delete b.url; delete b.etiqueta; } } else if (el.dataset.k === 'etiqueta') { if (v) b.etiqueta = v; else delete b.etiqueta; } else b.titulo = v;
       // Botão que virou link perde a ligação da saída dele.
       g().arestas = g().arestas.filter((a) => !(a.de === n.id && !saidas(n).includes(a.saida)));
       mudou(true);
     }));
     p.querySelectorAll('[data-btx]').forEach((el) => el.addEventListener('click', () => {
       const i = Number(el.dataset.btx); d.botoes.splice(i, 1);
-      g().arestas = g().arestas.filter((a) => !(a.de === n.id && a.saida.startsWith('botao:') && Number(a.saida.slice(6)) === i))
-        .map((a) => (a.de === n.id && a.saida.startsWith('botao:') && Number(a.saida.slice(6)) > i ? { ...a, saida: `botao:${Number(a.saida.slice(6)) - 1}` } : a));
+      const idx = (a) => (a.de === n.id && /^(botao|link):\d+$/.test(a.saida) ? Number(a.saida.split(':')[1]) : -1);
+      g().arestas = g().arestas.filter((a) => idx(a) !== i)
+        .map((a) => (idx(a) > i ? { ...a, saida: `${a.saida.split(':')[0]}:${idx(a) - 1}` } : a));
       mudou(true);
     }));
     on('#igf-bmais', () => { d.botoes = [...(d.botoes || []), { titulo: 'Quero' }]; mudou(true); }, 'click');
@@ -417,7 +430,34 @@
     on('#igf-perg', (e) => { d.pergunta = e.target.value; mudou(); });
     on('#igf-col', (e) => { d.colocar = lista2(e.target.value); mudou(); });
     on('#igf-tir', (e) => { d.tirar = lista2(e.target.value); mudou(); });
-    on('#igf-min', (e) => { d.minutos = Number(e.target.value); mudou(); });
+    const tempo = () => { d.segundos = Math.round(Number(q('#igf-min').value) * Number(q('#igf-un').value)); delete d.minutos; mudou(); };
+    on('#igf-min', tempo); on('#igf-un', tempo);
+    on('#igf-cor', (e) => { d.coracao = e.target.checked; mudou(); });
+    on('#igf-imgx', () => { delete d.imagem; mudou(true); }, 'click');
+    on('#igf-img', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const aviso = q('#igf-img-aviso'); aviso.textContent = 'Subindo…';
+      const fd = new FormData(); fd.append('arquivo', f);
+      try {
+        const r = await fetch(`/api/email/imagens?key=${encodeURIComponent(E.ctx.key())}`, { method: 'POST', body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Não subiu');
+        d.imagem = j.imagem.url; mudou(true);
+      } catch (err) { aviso.textContent = err.message; }
+    });
+    on('#igf-qualquer', () => { d.midia = 'qualquer'; delete d.midia_legenda; delete d.midia_miniatura; mudou(true); }, 'click');
+    on('#igf-posts', async () => {
+      const box = q('#igf-lista-posts'); box.innerHTML = '<p class="igf-ajuda">Carregando posts…</p>';
+      try {
+        const { posts } = await E.ctx.fetchJson('/api/ig/posts');
+        box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;max-height:320px;overflow:auto">${posts.map((x, i) => `<button type="button" class="igf-item" data-post="${i}" title="${E.ctx.esc(x.legenda)}" style="display:block;padding:3px;border:1px solid var(--fio)">${x.miniatura ? `<img src="${E.ctx.esc(x.miniatura)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block">` : '<div style="aspect-ratio:1;display:grid;place-items:center;background:var(--papel);border-radius:6px">▶</div>'}<span style="font-size:10.5px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:3px">${E.ctx.esc(x.tipo)} · ${E.ctx.esc(x.legenda || 'sem legenda')}</span></button>`).join('')}</div>`;
+        box.querySelectorAll('[data-post]').forEach((b) => b.addEventListener('click', () => {
+          const x = posts[Number(b.dataset.post)];
+          d.midia = x.id; d.midia_legenda = x.legenda.slice(0, 80) || x.tipo; if (x.miniatura) d.midia_miniatura = x.miniatura; else delete d.midia_miniatura;
+          mudou(true);
+        }));
+      } catch { box.innerHTML = '<p class="igf-ajuda">Não foi possível buscar os posts.</p>'; }
+    }, 'click');
     on('#igf-et', (e) => { d.etiqueta = e.target.value.trim(); mudou(); });
     p.querySelectorAll('[data-saida]').forEach((el) => el.addEventListener('change', () => {
       const s = el.dataset.saida;
@@ -449,11 +489,12 @@
       const n = noDe(atual); if (!n) break; const d = n.dados;
       let saida = 'proximo';
       if (n.tipo === 'direct') {
-        passos.push(['eu', esc(d.texto || '…') + (d.botoes || []).map((b) => `<span class="bt">${esc(b.titulo || 'Botão')}</span>`).join('')]);
+        passos.push(['eu', (d.imagem ? `<img src="${esc(d.imagem)}" alt="" style="width:100%;border-radius:12px;display:block;margin-bottom:6px">` : '') + esc(comNome(d.texto) || '…') + (d.botoes || []).map((b) => `<span class="bt">${esc(b.titulo || 'Botão')}</span>`).join('')]);
         const bi = (d.botoes || []).findIndex((b) => !b.url);
         if (bi >= 0) { passos.push(['eles', esc(d.botoes[bi].titulo)]); saida = `botao:${bi}`; }
       } else if (n.tipo === 'resposta_publica') passos.push(['eu', `<i style="opacity:.8">No comentário:</i> ${esc((d.variacoes || [])[0] || '')}`]);
-      else if (n.tipo === 'pedir_dado') { passos.push(['eu', esc(d.pergunta || '')]); passos.push(['eles', d.campo === 'telefone' ? '(85) 99999-0000' : 'ana@loja.com']); saida = 'recebido'; }
+      else if (n.tipo === 'pedir_dado') { passos.push(['eu', esc(comNome(d.pergunta))]); passos.push(['eles', d.campo === 'telefone' ? '(85) 99999-0000' : 'ana@loja.com']); saida = 'recebido'; }
+      else if (n.tipo === 'clicou') saida = 'nao';
       else if (n.tipo === 'segue' || n.tipo === 'tem_etiqueta') saida = 'sim';
       else if (n.tipo === 'equipe' || n.tipo === 'fim') break;
       atual = g().arestas.find((a) => a.de === n.id && a.saida === saida)?.para;
