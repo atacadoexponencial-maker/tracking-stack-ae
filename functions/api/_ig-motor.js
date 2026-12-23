@@ -12,7 +12,9 @@
 // Formato dos eventos: messaging conferido com corpos reais em 22/12/2026
 // (resposta a story, eco, postback). Comentário pela documentação oficial
 // (changes[].field = comments, value { id, from { id, username }, text,
-// media { id } }), a confirmar com o primeiro comentário real.
+// media { id, media_product_type, ad_id?, original_media_id? }, parent_id? }),
+// conferido com comentários reais em 22/12/2026. A própria conta (ManyChat ou
+// equipe respondendo) chega com from.id = conta e é ignorada.
 //
 // Ecos (mensagens da própria conta, inclusive as que este motor manda) e
 // comentários feitos pela própria conta são ignorados: senão o fluxo
@@ -37,7 +39,7 @@ export function interpretar(linha) {
   if (linha.campo === 'comments') {
     const v = e?.value || {};
     if (!v.id || !v.from?.id || v.from.id === conta) return { tipo: 'ignorar' };
-    return { tipo: 'comentario', pessoaId: String(v.from.id), usuario: v.from.username || null, texto: v.text || '', comentarioId: String(v.id), midiaId: v.media?.id ? String(v.media.id) : null, em: linha.recebido_em };
+    return { tipo: 'comentario', pessoaId: String(v.from.id), usuario: v.from.username || null, texto: v.text || '', comentarioId: String(v.id), midiaId: v.media?.id ? String(v.media.id) : null, midiaOriginal: v.media?.original_media_id ? String(v.media.original_media_id) : null, em: linha.recebido_em };
   }
   if (linha.campo !== 'messaging') return { tipo: 'ignorar' };
   const pessoaId = e?.sender?.id ? String(e.sender.id) : null;
@@ -62,7 +64,8 @@ export function casa(g, ev, { primeira = false } = {}) {
   if (!g) return false;
   if (g.gatilho === 'comentario') {
     if (ev.tipo !== 'comentario') return false;
-    if (g.midia && g.midia !== 'qualquer' && g.midia !== ev.midiaId) return false;
+    // Comentário em anúncio chega com o id do anúncio em media.id e o do post em original_media_id.
+    if (g.midia && g.midia !== 'qualquer' && g.midia !== ev.midiaId && g.midia !== ev.midiaOriginal) return false;
     return !!g.qualquer_comentario || temPalavra(ev.texto, g.palavras);
   }
   if (g.gatilho === 'dm_palavra') return ev.tipo === 'dm' && temPalavra(ev.texto, g.palavras);
