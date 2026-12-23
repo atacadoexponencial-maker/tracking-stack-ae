@@ -187,3 +187,14 @@ test('S18-05: interpretar reconhece os tipos do formato real', () => {
   assert.equal(interpretar(l('messaging', { sender: { id: 'p' }, recipient: { id: CONTA }, timestamp: 1, message: { mid: 'm', text: 'Sim', quick_reply: { payload: 'ig:1:a:0' } } })).tipo, 'botao');
   assert.equal(interpretar(l('mentions', {})).tipo, 'ignorar');
 });
+
+test('S18-05: comentário em anúncio casa com o post original (original_media_id)', async () => {
+  const g = JSON.parse(JSON.stringify(FLUXO_GUIA));
+  g.nos[0].dados.midia = 'post-original';
+  await publicar(g);
+  const c = comentario('guia', { id: 'ca', midia: 'midia-do-anuncio' });
+  c.item.value.media.original_media_id = 'post-original';
+  c.item.value.media.ad_id = 'ad1';
+  assert.deepEqual(await chegar(c), ['entrou']);
+  assert.deepEqual(await chegar(comentario('guia', { id: 'cb', pessoa: 'p2', midia: 'outro-post' })), ['sem_fluxo']);
+});
