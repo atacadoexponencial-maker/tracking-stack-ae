@@ -26,6 +26,9 @@ export class ErroFluxo extends Error {
 /** Palavra para comparar: minúscula, sem acento e sem espaço sobrando. */
 export const normalizar = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+/** Palavra-chave para casar: como normalizar, e pontuação vira espaço ('atacado', #workshop, sell-out). */
+export const chave = (s) => normalizar(String(s || '').replace(/[^\p{L}\p{N}@]+/gu, ' '));
+
 export const GATILHOS = ['comentario', 'dm_palavra', 'story_resposta', 'story_mencao', 'boas_vindas'];
 export const CAMPOS_PEDIDOS = ['email', 'telefone'];
 
@@ -138,10 +141,11 @@ export function disputam(a, b) {
     if (ma !== 'qualquer' && mb !== 'qualquer' && ma !== mb) return false;
     if (a.qualquer_comentario || b.qualquer_comentario) return true;
   }
-  if (a.gatilho === 'comentario' || a.gatilho === 'dm_palavra') {
-    const pa = new Set(lista(a.palavras).map(normalizar).filter(Boolean));
-    return lista(b.palavras).map(normalizar).some((p) => pa.has(p));
-  }
+  const pa = new Set(lista(a.palavras).map(chave).filter(Boolean));
+  const pb = lista(b.palavras).map(chave).filter(Boolean);
+  if (a.gatilho === 'comentario' || a.gatilho === 'dm_palavra') return pb.some((p) => pa.has(p));
+  // Story com palavra: só disputa se as palavras baterem; sem palavra, vale qualquer story.
+  if (a.gatilho === 'story_resposta' && pa.size && pb.length) return pb.some((p) => pa.has(p));
   return true; // story e boas-vindas: só um fluxo ativo de cada
 }
 

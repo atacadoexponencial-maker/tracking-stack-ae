@@ -198,3 +198,13 @@ test('S18-05: comentário em anúncio casa com o post original (original_media_i
   assert.deepEqual(await chegar(c), ['entrou']);
   assert.deepEqual(await chegar(comentario('guia', { id: 'cb', pessoa: 'p2', midia: 'outro-post' })), ['sem_fluxo']);
 });
+
+test('S18-05: resposta a story com palavra-chave; pontuação na palavra não atrapalha', async () => {
+  await publicar({ nos: [{ id: 'g', tipo: 'gatilho', dados: { gatilho: 'story_resposta', palavras: ['sell-out', "'atacado'"] } }, { id: 'd', tipo: 'direct', dados: { texto: 'Oi' } }], arestas: [{ de: 'g', saida: 'proximo', para: 'd' }] });
+  const story = (texto, pessoa) => ({ conta: CONTA, campo: 'messaging', item: { sender: { id: pessoa }, recipient: { id: CONTA }, timestamp: T * 1000, message: { mid: 'm' + pessoa, text: texto, reply_to: { story: { id: 'st', url: 'u' } } } } });
+  assert.deepEqual(await chegar(story('quero o SELL OUT', 'a')), ['entrou']);
+  assert.deepEqual(await chegar(story('"Atacado"!', 'b')), ['entrou']);
+  assert.deepEqual(await chegar(story('🔥', 'c')), ['sem_fluxo']);
+  await publicar({ nos: [{ id: 'g', tipo: 'gatilho', dados: { gatilho: 'comentario', palavras: ['#workshop'] } }, { id: 'd', tipo: 'direct', dados: { texto: 'Oi' } }], arestas: [{ de: 'g', saida: 'proximo', para: 'd' }] }, 'W');
+  assert.deepEqual(await chegar(comentario('quero o workshop', { id: 'cw', pessoa: 'w' })), ['entrou']);
+});

@@ -120,3 +120,12 @@ test('S18-04: a rota exige a chave e responde as ações', async () => {
   const p = await rota.onRequestPost({ request: req('POST', { acao: 'publicar', id: c.fluxo.id }), env });
   assert.equal(p.status, 422);
 });
+
+test('S18-04: stories com palavras diferentes convivem; sem palavra, disputa com qualquer story', async () => {
+  const st = (palavras) => ({ nos: [{ id: 'g', tipo: 'gatilho', dados: { gatilho: 'story_resposta', palavras } }, { id: 'd', tipo: 'direct', dados: { texto: 'Oi' } }], arestas: [{ de: 'g', saida: 'proximo', para: 'd' }] });
+  const pub = async (nome, g) => { const f = await criarFluxo(env, { nome }); await salvarFluxo(env, { id: f.id, grafo: g, versao: f.versao }); return publicarFluxo(env, { id: f.id }); };
+  await pub('Aula', st(['aula']));
+  assert.equal((await pub('2027', st(['2027']))).situacao, 'ativo');
+  await assert.rejects(pub('Qualquer', st([])), (e) => e.status === 409);
+  await assert.rejects(pub('Aula 2', st(['AULA!'])), (e) => e.status === 409);
+});

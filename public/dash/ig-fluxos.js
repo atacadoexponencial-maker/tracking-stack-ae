@@ -349,7 +349,7 @@
         h += `<label for="igf-midia">Em qual post (id do post, ou vazio para qualquer um)</label><input id="igf-midia" value="${esc(d.midia && d.midia !== 'qualquer' ? d.midia : '')}" placeholder="Qualquer post ou reels">`;
         h += `<label><input type="checkbox" id="igf-qq" ${d.qualquer_comentario ? 'checked' : ''} style="width:auto;margin-right:6px">Responder qualquer comentário</label>`;
       }
-      if (d.gatilho === 'comentario' || d.gatilho === 'dm_palavra') h += `<label for="igf-pal">Palavras-chave (separe por vírgula)</label><input id="igf-pal" value="${esc((d.palavras || []).join(', '))}" ${d.qualquer_comentario ? 'disabled' : ''}><div class="igf-ajuda">Sem diferença de maiúscula e acento. Vale a palavra inteira.</div>`;
+      if (d.gatilho === 'comentario' || d.gatilho === 'dm_palavra' || d.gatilho === 'story_resposta') h += `<label for="igf-pal">Palavras-chave (separe por vírgula)</label><input id="igf-pal" value="${esc((d.palavras || []).join(', '))}" ${d.qualquer_comentario ? 'disabled' : ''}><div class="igf-ajuda">Sem diferença de maiúscula e acento. Vale a palavra inteira.${d.gatilho === 'story_resposta' ? ' Vazio: responde qualquer resposta a story.' : ''}</div>`;
       if (d.gatilho === 'comentario') h += '<div class="igf-nota">Cada comentário recebe uma resposta no direct, em até 7 dias.</div>';
       if (d.gatilho === 'boas_vindas') h += '<div class="igf-nota">Dispara só na primeira mensagem que a pessoa manda para o perfil.</div>';
     } else if (n.tipo === 'direct') {

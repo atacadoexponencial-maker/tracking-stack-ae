@@ -21,7 +21,7 @@
 // responderia a si mesmo.
 //
 // Prefixo "_": o Cloudflare Pages não transforma o arquivo em rota.
-import { fluxosAtivos, normalizar } from './_ig-fluxos.js';
+import { fluxosAtivos, chave } from './_ig-fluxos.js';
 import { respostaPrivada, mandarDirect, respostaPublica } from './_ig-envio.js';
 import { registrarInteracao, contato, mudarEtiquetas, gravarCampo, conferirSeguidor } from './_ig-contatos.js';
 import { padronizarTelefone } from '../_telefone.js';
@@ -55,8 +55,8 @@ export function interpretar(linha) {
 }
 
 const temPalavra = (texto, palavras) => {
-  const t = ` ${normalizar(texto).replace(/[^a-z0-9@ ]/g, ' ')} `.replace(/\s+/g, ' ');
-  return lista(palavras).map(normalizar).filter(Boolean).some((p) => t.includes(` ${p} `));
+  const t = ` ${chave(texto)} `;
+  return lista(palavras).map(chave).filter(Boolean).some((p) => t.includes(` ${p} `));
 };
 
 /** O gatilho do fluxo casa com o evento? `primeira` = primeira mensagem da pessoa. */
@@ -69,7 +69,7 @@ export function casa(g, ev, { primeira = false } = {}) {
     return !!g.qualquer_comentario || temPalavra(ev.texto, g.palavras);
   }
   if (g.gatilho === 'dm_palavra') return ev.tipo === 'dm' && temPalavra(ev.texto, g.palavras);
-  if (g.gatilho === 'story_resposta') return ev.tipo === 'story_resposta';
+  if (g.gatilho === 'story_resposta') return ev.tipo === 'story_resposta' && (!lista(g.palavras).some((p) => chave(p)) || temPalavra(ev.texto, g.palavras));
   if (g.gatilho === 'story_mencao') return ev.tipo === 'story_mencao';
   if (g.gatilho === 'boas_vindas') return primeira && (ev.tipo === 'dm' || ev.tipo === 'story_resposta');
   return false;
