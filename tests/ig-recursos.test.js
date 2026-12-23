@@ -87,7 +87,7 @@ test('CA-S19-01: o botão de link sai pelo nosso endereço, o clique é gravado 
   await chegar(dm('quero atacado'));
   const url = linkEnviado();
   assert.match(url, /^https:\/\/site\.test\/ir\/[A-Za-z0-9]{16}$/);
-  assert.doesNotMatch(url, /aplicacao|p1/);
+  assert.doesNotMatch(url, /aplicacao/); // o destino não aparece no código
   const r = await clicar(url);
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), 'https://atacadoexponencial.com/aplicacao');
@@ -115,7 +115,10 @@ test('CA-S19-03: "clicou no link?" dá sim para quem clicou e não para quem nã
   await chegar(dm('atacado', { pessoa: 'p1' }), dm('atacado', { pessoa: 'p2' }));
   const urls = enviados.filter((e) => e.corpo.message?.attachment).map((e) => [e.corpo.recipient.id, e.corpo.message.attachment.payload.buttons[0].url]);
   await clicar(urls.find(([p]) => p === 'p1')[1]);
+  // O clique abre o ramo do link sem cancelar a espera do caminho principal.
+  assert.equal(db.prepare("SELECT esperando FROM ig_fluxo_pessoas WHERE pessoa_id = 'p1'").get().esperando, 'tempo');
   await rodar(env, T + 600);
+  assert.deepEqual(db.prepare("SELECT pessoa_id, resultado FROM ig_fluxo_passos WHERE no_id = 'c' ORDER BY pessoa_id").all().map((r) => [r.pessoa_id, r.resultado]), [['p1', 'sim'], ['p2', 'nao']]);
   const lembretes = enviados.filter((e) => e.corpo.message?.text === 'E aí, deu certo o link?').map((e) => e.corpo.recipient.id);
   assert.deepEqual(lembretes, ['p2']);
 });

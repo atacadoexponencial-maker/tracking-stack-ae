@@ -127,7 +127,9 @@ export async function personalizar(env, pessoaId, texto, t) {
 }
 
 /** Anda o fluxo a partir de `noId` até uma espera ou o fim. */
-export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entrou = false } = {}) {
+// `ramo`: caminho aberto pelo clique num link (S19). Ele corre ao lado do caminho
+// principal: quando termina, não mexe em onde a pessoa está (por exemplo, numa espera).
+export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entrou = false, ramo = false } = {}) {
   const { grafo } = fluxo;
   let atual = noId;
   let primeiro = entrou;
@@ -136,7 +138,7 @@ export async function andar(env, fluxo, pessoaId, noId, ctx, t = agora(), { entr
     const no = grafo.nos.find((n) => n.id === atual);
     if (!no) break;
     const d = no.dados || {};
-    const guardar = (o) => { const r = guardarPessoa(env, fluxo.id, pessoaId, { ...o, contexto: ctx, entrou: primeiro }, t); primeiro = false; return r; };
+    const guardar = (o) => { if (ramo && !o.esperando) return Promise.resolve(); const r = guardarPessoa(env, fluxo.id, pessoaId, { ...o, contexto: ctx, entrou: primeiro }, t); primeiro = false; return r; };
     let saida = 'proximo';
     if (no.tipo === 'gatilho') {
       await passo(env, fluxo.id, no.id, pessoaId, 'entrou', t);
@@ -310,6 +312,6 @@ export async function aoClicarLink(env, link, t = agora()) {
   const p = await pessoaNoFluxo(env, fluxo.id, link.pessoa_id);
   const ctx = p?.contexto || { desde: t };
   if (!p) await guardarPessoa(env, fluxo.id, link.pessoa_id, { contexto: ctx, entrou: true }, t);
-  await andar(env, fluxo, link.pessoa_id, prox, ctx, t);
+  await andar(env, fluxo, link.pessoa_id, prox, ctx, t, { ramo: true });
   return 'seguiu';
 }
